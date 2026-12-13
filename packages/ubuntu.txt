@@ -1,0 +1,12 @@
+zsh
+tmux
+git
+curl
+unzip
+build-essential
+ripgrep
+fd-find
+fzf
+zoxide
+bat
+direnv

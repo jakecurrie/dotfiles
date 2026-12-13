@@ -1,0 +1,11 @@
+{{- $c := (index .themes .theme).colors -}}
+set -g status-style "bg={{ $c.bg }},fg={{ $c.fg }}"
+set -g status-left "#[fg={{ $c.bg }},bold]#{?client_prefix,#[bg={{ $c.yellow }}],#[bg={{ $c.blue }}]} #S #[default] "
+set -g status-right "#[fg={{ $c.muted }}]%H:%M "
+setw -g window-status-format "#[fg={{ $c.muted }}] #I:#W#{?window_zoomed_flag, 󰊓,} "
+setw -g window-status-current-format "#[fg={{ $c.blue }},bold] #I:#W#{?window_zoomed_flag, 󰊓,} "
+set -g pane-border-style "fg={{ $c.surface }}"
+set -g pane-active-border-style "fg={{ $c.blue }}"
+set -g message-style "bg={{ $c.surface }},fg={{ $c.fg }}"
+set -g mode-style "bg={{ $c.selection }},fg={{ $c.fg }}"
+set -g popup-border-style "fg={{ $c.blue }}"

@@ -1,0 +1,10 @@
+{{- $t := index .themes .theme -}}
+background = {{ $t.colors.bg }}
+foreground = {{ $t.colors.fg }}
+cursor-color = {{ $t.colors.fg }}
+cursor-text = {{ $t.colors.bg }}
+selection-background = {{ $t.colors.selection }}
+selection-foreground = {{ $t.colors.fg }}
+{{- range $i, $c := $t.ansi }}
+palette = {{ $i }}={{ $c }}
+{{- end }}

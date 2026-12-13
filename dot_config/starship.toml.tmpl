@@ -1,0 +1,129 @@
+{{- $c := (index .themes .theme).colors -}}
+format = """
+$directory\
+$git_branch\
+$git_status\
+$fill\
+$python\
+$lua\
+$nodejs\
+$golang\
+$haskell\
+$rust\
+$dotnet\
+$package\
+$aws\
+$azure\
+$docker_context\
+$jobs\
+$cmd_duration\
+$line_break\
+$character"""
+
+add_newline = true
+palette = 'theme'
+
+[directory]
+style = 'bold fg:blue'
+format = '[$path ]($style)'
+truncation_length = 3
+truncation_symbol = '…/'
+truncate_to_repo = false
+
+[directory.substitutions]
+'Documents' = '󰈙'
+'Downloads' = ' '
+'Music' = ' '
+'Pictures' = ' '
+
+[git_branch]
+style = 'fg:green'
+symbol = ' '
+format = '[on](fg) [$symbol$branch ]($style)'
+
+[git_status]
+style = 'fg:green'
+format = '([$all_status$ahead_behind]($style) )'
+
+[fill]
+symbol = ' '
+
+[python]
+style = 'cyan'
+symbol = ' '
+format = '[${symbol}${pyenv_prefix}(${version} )(\($virtualenv\) )]($style)'
+pyenv_version_name = true
+pyenv_prefix = ''
+
+[lua]
+symbol = ' '
+
+[nodejs]
+style = 'blue'
+symbol = ' '
+
+[golang]
+style = 'blue'
+symbol = ' '
+
+[haskell]
+style = 'blue'
+symbol = ' '
+
+[rust]
+style = 'orange'
+symbol = ' '
+
+[dotnet]
+symbol = ' '
+style = 'blue'
+format = 'via [$symbol($version )]($style)'
+
+[package]
+symbol = '󰏗 '
+
+[aws]
+symbol = ' '
+style = 'yellow'
+format = 'on [$symbol($profile )(\($region\) )]($style)'
+disabled = true
+
+[azure]
+disabled = false
+format = 'on [$symbol($subscription)]($style) '
+symbol = '󰠅 '
+style = 'blue bold'
+
+[docker_context]
+symbol = ' '
+style = 'cyan'
+format = '[$symbol$context ]($style)'
+detect_files = ['docker-compose.yml', 'docker-compose.yaml', 'Dockerfile']
+detect_extensions = ['Dockerfile']
+
+[jobs]
+symbol = ' '
+style = 'red'
+number_threshold = 1
+format = '[$symbol]($style)'
+
+[cmd_duration]
+style = 'muted'
+format = '[$duration ]($style)'
+
+[character]
+success_symbol = '[❯](green)'
+error_symbol = '[❯](red)'
+vimcmd_symbol = '[❮](magenta)'
+
+[palettes.theme]
+bg = '{{ $c.bg }}'
+fg = '{{ $c.fg }}'
+muted = '{{ $c.muted }}'
+red = '{{ $c.red }}'
+green = '{{ $c.green }}'
+yellow = '{{ $c.yellow }}'
+blue = '{{ $c.blue }}'
+magenta = '{{ $c.magenta }}'
+cyan = '{{ $c.cyan }}'
+orange = '{{ $c.orange }}'

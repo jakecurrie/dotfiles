@@ -1,0 +1,26 @@
+{{- $t := index .themes .theme -}}
+local wezterm = require("wezterm")
+local config = wezterm.config_builder()
+
+config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font", "MesloLGS NF" })
+config.font_size = 13
+config.enable_tab_bar = false
+config.window_decorations = "RESIZE"
+
+config.colors = {
+	foreground = "{{ $t.colors.fg }}",
+	background = "{{ $t.colors.bg }}",
+	cursor_bg = "{{ $t.colors.fg }}",
+	cursor_fg = "{{ $t.colors.bg }}",
+	cursor_border = "{{ $t.colors.fg }}",
+	selection_bg = "{{ $t.colors.selection }}",
+	selection_fg = "{{ $t.colors.fg }}",
+	ansi = { {{ range $i, $c := $t.ansi }}{{ if lt $i 8 }}"{{ $c }}", {{ end }}{{ end }}},
+	brights = { {{ range $i, $c := $t.ansi }}{{ if ge $i 8 }}"{{ $c }}", {{ end }}{{ end }}},
+}
+{{- if .isWSL }}
+
+config.default_domain = "WSL:{{ env "WSL_DISTRO_NAME" }}"
+{{- end }}
+
+return config

@@ -1,0 +1,5 @@
+README.md
+packages/
+{{- if .isWSL }}
+.config/ghostty/
+{{- end }}

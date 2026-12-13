@@ -1,0 +1,36 @@
+{{- $id := .chezmoi.osRelease.id | default "" -}}
+{{- if or (eq $id "fedora") (eq $id "ubuntu") (eq $id "debian") -}}
+#!/usr/bin/env bash
+# fedora.txt hash: {{ include "packages/fedora.txt" | sha256sum }}
+# ubuntu.txt hash: {{ include "packages/ubuntu.txt" | sha256sum }}
+set -euo pipefail
+
+read_list() { grep -vE '^\s*(#|$)' "$1"; }
+
+{{ if eq $id "fedora" -}}
+mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/fedora.txt" | quote }})
+echo "==> dnf install ${pkgs[*]}"
+sudo dnf install -y --skip-unavailable "${pkgs[@]}"
+{{- else -}}
+mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/ubuntu.txt" | quote }})
+echo "==> apt install ${pkgs[*]}"
+sudo apt-get update
+sudo apt-get install -y "${pkgs[@]}"
+
+mkdir -p "$HOME/.local/bin"
+command -v fdfind >/dev/null && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+command -v batcat >/dev/null && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+
+if ! nvim --version 2>/dev/null | head -1 | grep -qE 'v0\.(1[1-9]|[2-9][0-9])'; then
+  echo "==> installing neovim release tarball"
+  tmp=$(mktemp -d)
+  curl -fsSL -o "$tmp/nvim.tar.gz" https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+  rm -rf "$HOME/.local/opt/nvim"
+  mkdir -p "$HOME/.local/opt"
+  tar -xzf "$tmp/nvim.tar.gz" -C "$HOME/.local/opt"
+  mv "$HOME/.local/opt/nvim-linux-x86_64" "$HOME/.local/opt/nvim"
+  ln -sf "$HOME/.local/opt/nvim/bin/nvim" "$HOME/.local/bin/nvim"
+  rm -rf "$tmp"
+fi
+{{- end }}
+{{ end -}}

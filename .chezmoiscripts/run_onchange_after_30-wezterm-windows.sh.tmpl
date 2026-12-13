@@ -1,0 +1,9 @@
+{{- if .isWSL -}}
+#!/usr/bin/env bash
+# template hash: {{ include "dot_config/wezterm/wezterm.lua.tmpl" | sha256sum }}
+# theme: {{ .theme }} {{ index .themes .theme | toJson | sha256sum }}
+set -euo pipefail
+winhome=$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+cp "$HOME/.config/wezterm/wezterm.lua" "$winhome/.wezterm.lua"
+echo "==> copied wezterm config to $winhome/.wezterm.lua"
+{{ end -}}

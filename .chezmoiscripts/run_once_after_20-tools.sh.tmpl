@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p "$HOME/.local/bin"
+
+if ! command -v starship >/dev/null; then
+  echo "==> installing starship to ~/.local/bin"
+  curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
+fi
+
+{{ if not .isWSL -}}
+if ! fc-list | grep -qi "MesloLGS Nerd Font"; then
+  echo "==> installing MesloLGS Nerd Font"
+  dir="$HOME/.local/share/fonts/MesloLGS-NF"
+  tmp=$(mktemp -d)
+  curl -fsSL -o "$tmp/Meslo.tar.xz" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.tar.xz
+  mkdir -p "$dir"
+  tar -xJf "$tmp/Meslo.tar.xz" -C "$dir" --wildcards 'MesloLGSNerdFont-*'
+  rm -rf "$tmp"
+  fc-cache -f "$dir"
+fi
+{{- end }}
+
+if [[ "$(basename "${SHELL:-}")" != "zsh" ]] && command -v zsh >/dev/null; then
+  echo "==> setting zsh as login shell (takes effect next login)"
+  chsh -s "$(command -v zsh)"
+fi

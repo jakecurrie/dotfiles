@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+roots=("$HOME/code" "$HOME/dotfiles")
+
+if [[ $# -eq 1 ]]; then
+  selected=$(realpath "$1")
+else
+  selected=$(
+    {
+      for r in "${roots[@]}"; do
+        [[ -d $r ]] || continue
+        echo "$r"
+        find "$r" -mindepth 2 -maxdepth 2 -type d -not -name '.*' 2>/dev/null
+      done
+    } | sed "s|^$HOME|~|" | fzf --prompt="project > " --reverse | sed "s|^~|$HOME|"
+  ) || exit 0
+fi
+[[ -z ${selected:-} ]] && exit 0
+
+name=$(basename "$selected" | tr '.:' '__')
+
+if ! tmux has-session -t="$name" 2>/dev/null; then
+  tmux new-session -ds "$name" -c "$selected"
+fi
+
+if [[ -n ${TMUX:-} ]]; then
+  tmux switch-client -t "$name"
+else
+  tmux attach -t "$name"
+fi

@@ -1,0 +1,45 @@
+# editor
+alias v=nvim
+alias vim=nvim
+
+# navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+alias dots='cd {{ .chezmoi.sourceDir }}'
+
+# ls
+if (( $+commands[eza] )); then
+  alias ls='eza --group-directories-first --icons=auto'
+  alias ll='eza -l --group-directories-first --icons=auto --git'
+  alias la='eza -la --group-directories-first --icons=auto --git'
+  alias lt='eza --tree --level=2 --icons=auto'
+else
+  alias ls='ls --color=auto'
+  alias ll='ls -lh'
+  alias la='ls -lah'
+fi
+
+(( $+commands[bat] )) && alias cat='bat --paging=never --style=plain'
+
+# git
+alias g=git
+alias gs='git status -sb'
+alias gd='git diff'
+alias gl='git lg'
+alias lg=lazygit
+
+# tmux
+alias t=tmux-sessionizer
+alias ta='tmux attach || tmux new -s main'
+
+# chezmoi
+alias cz=chezmoi
+alias cza='chezmoi apply -v'
+alias czd='chezmoi diff'
+{{- if .isWSL }}
+
+alias open='explorer.exe'
+{{- else }}
+
+alias open='xdg-open'
+{{- end }}

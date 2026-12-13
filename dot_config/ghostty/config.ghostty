@@ -1,0 +1,15 @@
+font-family = MesloLGS Nerd Font
+font-size = 13
+
+window-padding-x = 8
+window-padding-y = 6
+window-padding-balance = true
+
+cursor-style = block
+cursor-style-blink = false
+mouse-hide-while-typing = true
+confirm-close-surface = false
+
+shell-integration-features = no-cursor,ssh-terminfo,ssh-env
+
+config-file = colors

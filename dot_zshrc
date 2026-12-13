@@ -1,0 +1,41 @@
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+[[ -d ${HISTFILE:h} ]] || mkdir -p "${HISTFILE:h}"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt EXTENDED_HISTORY SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS INTERACTIVE_COMMENTS NO_BEEP
+
+ZPLUGINS="$XDG_DATA_HOME/zsh/plugins"
+[[ -d $XDG_CACHE_HOME/zsh ]] || mkdir -p "$XDG_CACHE_HOME/zsh"
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' menu no
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 --color=always $realpath'
+
+bindkey -e
+autoload -Uz edit-command-line && zle -N edit-command-line
+bindkey '^x^e' edit-command-line
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^p' history-search-backward
+bindkey '^n' history-search-forward
+
+(( $+commands[fzf] ))      && source <(fzf --zsh)
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
+(( $+commands[direnv] ))   && eval "$(direnv hook zsh)"
+(( $+commands[mise] ))     && eval "$(mise activate zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+
+[[ -r $ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )) \
+  && source "$ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh"
+[[ -r $ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh ]] \
+  && source "$ZPLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
+[[ -r $ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] \
+  && source "$ZPLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
+source "$XDG_CONFIG_HOME/zsh/aliases.zsh"
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

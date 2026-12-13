@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+src="$(chezmoi source-path)"
+themes=$(chezmoi execute-template '{{ range $k, $_ := .themes }}{{ $k }}{{ "\n" }}{{ end }}')
+current=$(chezmoi execute-template '{{ .theme }}')
+
+if [[ "${1:-}" == "--list" ]] || { [[ $# -eq 0 ]] && ! command -v fzf >/dev/null; }; then
+  while read -r t; do [[ $t == "$current" ]] && echo "* $t" || echo "  $t"; done <<<"$themes"
+  exit 0
+fi
+
+name="${1:-$(fzf --prompt="theme ($current) > " --height=~40% --reverse <<<"$themes")}"
+[[ -z $name ]] && exit 0
+if ! grep -qx -- "$name" <<<"$themes"; then
+  echo "unknown theme: $name" >&2
+  echo "available:" $themes >&2
+  exit 1
+fi
+
+cat >"$src/.chezmoidata/theme.toml" <<EOF
+theme = "$name"
+EOF
+
+chezmoi apply
+
+if tmux info >/dev/null 2>&1; then
+  tmux source-file ~/.config/tmux/tmux.conf
+fi
+pkill -USR2 -x ghostty 2>/dev/null || true
+
+echo "theme: $current -> $name"

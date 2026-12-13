@@ -1,0 +1,26 @@
+# core
+zsh
+neovim
+tmux
+git
+curl
+unzip
+
+# build tools (treesitter parsers, mason)
+gcc
+make
+tree-sitter-cli
+
+# cli
+ripgrep
+fd-find
+fzf
+zoxide
+eza
+bat
+git-delta
+lazygit
+direnv
+
+# desktop
+wl-clipboard
