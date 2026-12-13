@@ -1,4 +1,5 @@
 return {
 	name = "{{ .theme }}",
 	colorscheme = "{{ (index .themes .theme).nvim }}",
+	dim = "{{ (index .themes .theme).colors.dim }}",
 }

@@ -4,6 +4,7 @@ ansi = ["#090618", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a95
         "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba"]
 [themes.kanagawa.colors]
 bg = "#1f1f28"
+dim = "#16161d"
 surface = "#2a2a37"
 selection = "#2d4f67"
 fg = "#dcd7ba"
@@ -22,6 +23,7 @@ ansi = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcf
         "#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"]
 [themes.tokyonight.colors]
 bg = "#1a1b26"
+dim = "#16161e"
 surface = "#292e42"
 selection = "#283457"
 fg = "#c0caf5"
@@ -40,6 +42,7 @@ ansi = ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbc
         "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
 [themes.rose-pine.colors]
 bg = "#191724"
+dim = "#121019"
 surface = "#26233a"
 selection = "#403d52"
 fg = "#e0def4"
@@ -58,6 +61,7 @@ ansi = ["#475258", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c0
         "#859289", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa"]
 [themes.everforest.colors]
 bg = "#2d353b"
+dim = "#232a2e"
 surface = "#3d484d"
 selection = "#475258"
 fg = "#d3c6aa"
@@ -76,6 +80,7 @@ ansi = ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2
         "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
 [themes.catppuccin.colors]
 bg = "#1e1e2e"
+dim = "#181825"
 surface = "#313244"
 selection = "#45475a"
 fg = "#cdd6f4"

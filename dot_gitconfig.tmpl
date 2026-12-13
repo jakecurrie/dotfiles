@@ -36,6 +36,14 @@
 	lg = log --graph --pretty=format:'%C(yellow)%h%C(reset) %s %C(dim)(%cr) %C(blue)%an%C(reset)%C(auto)%d' -20
 	amend = commit --amend --no-edit
 	undo = reset --soft HEAD~1
+{{- if lookPath "gh" }}
+[credential "https://github.com"]
+	helper = 
+	helper = !{{ lookPath "gh" }} auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !{{ lookPath "gh" }} auth git-credential
+{{- end }}
 {{- if .workEmail }}
 [includeIf "gitdir:~/code/work/"]
 	path = ~/.config/git/work.gitconfig
