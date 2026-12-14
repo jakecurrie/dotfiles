@@ -1,8 +1,8 @@
 font-family = MesloLGS Nerd Font
 font-size = 13
 
-window-padding-x = 8
-window-padding-y = 6
+window-padding-x = 0
+window-padding-y = 0
 window-padding-balance = true
 
 cursor-style = block
