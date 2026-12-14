@@ -20,7 +20,7 @@ return {
         desc = "Branches",
       },
       {
-        "<M-k>",
+        "<leader>sk",
         function()
           Snacks.picker.keymaps({
             layout = "vertical",
