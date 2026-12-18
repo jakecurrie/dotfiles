@@ -1,0 +1,53 @@
+{{- if .corpCA -}}
+{{- $id := .chezmoi.osRelease.id | default "" -}}
+#!/usr/bin/env bash
+# Trust a TLS-inspecting proxy's root CA ({{ .corpCA }}) system-wide, before anything
+# downloads. Runs every apply but only touches the system store when a cert changed.
+#   WSL:   exported from the Windows cert store (where IT pushes it)
+#   Linux: any *.crt / *.pem you put in ~/.config/corp-ca/
+set -euo pipefail
+dir="$HOME/.config/corp-ca"
+mkdir -p "$dir"
+{{- if .isWSL }}
+
+ps=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+pem=$("$ps" -NoProfile -NonInteractive -Command '
+  Get-ChildItem Cert:\LocalMachine\Root, Cert:\CurrentUser\Root |
+    Where-Object { $_.Subject -match "{{ .corpCA }}" } | Sort-Object Thumbprint -Unique |
+    ForEach-Object { "-----BEGIN CERTIFICATE-----"; [Convert]::ToBase64String($_.RawData, "InsertLineBreaks"); "-----END CERTIFICATE-----" }' 2>/dev/null | tr -d '\r') || true
+if [[ -n $pem ]]; then
+  # one cert per file: update-ca-certificates only links the first cert in a file
+  rm -f "$dir"/windows-*.crt
+  awk -v d="$dir" '/BEGIN CERT/{n++} {print > (d "/windows-" n ".crt")}' <<<"$pem"
+else
+  echo "==> corp-ca: no '{{ .corpCA }}' root found in the Windows cert store" >&2
+fi
+{{- end }}
+
+shopt -s nullglob
+certs=("$dir"/*.crt "$dir"/*.pem)
+if ((${#certs[@]} == 0)); then
+  echo "==> corp-ca: no certs in $dir; downloads through {{ .corpCA }} will fail TLS until one is added" >&2
+  exit 0
+fi
+
+{{- if eq $id "fedora" }}
+dest=/etc/pki/ca-trust/source/anchors/corp-ca
+update=(update-ca-trust)
+{{- else }}
+dest=/usr/local/share/ca-certificates/corp-ca
+update=(update-ca-certificates)
+{{- end }}
+changed=0
+for c in "${certs[@]}"; do
+  target="$dest/$(basename "${c%.*}").crt"
+  if ! cmp -s "$c" "$target" 2>/dev/null; then
+    sudo install -D -m 644 "$c" "$target"
+    changed=1
+  fi
+done
+if ((changed)); then
+  echo "==> corp-ca: installing {{ .corpCA }} root CA into the system trust store"
+  sudo "${update[@]}" >/dev/null
+fi
+{{ end -}}

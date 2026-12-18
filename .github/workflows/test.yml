@@ -17,6 +17,11 @@ jobs:
             cloud: azure
             tools_python: uv/ruff
             tools_dotnet: csharpier
+          - name: node + python behind a TLS-inspecting proxy
+            langs: node/python
+            cloud: aws
+            tools_python: uv
+            corp_ca: "1"
           - name: everything else, aws + cloudflare
             langs: go/rust/lua
             cloud: aws/cloudflare
@@ -31,6 +36,7 @@ jobs:
           CONTAINER: docker
           LANGS: ${{ matrix.langs }}
           CLOUD: ${{ matrix.cloud }}
+          CORP_CA: ${{ matrix.corp_ca }}
           TOOLS_python: ${{ matrix.tools_python }}
           TOOLS_dotnet: ${{ matrix.tools_dotnet }}
           TOOLS_go: ${{ matrix.tools_go }}

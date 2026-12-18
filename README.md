@@ -24,6 +24,45 @@ chezmoi apply -v                   # install packages, tools, configs
 
 Answers are saved in `~/.config/chezmoi/chezmoi.toml`. Re-answer everything with `chezmoi init --data=false`, then `chezmoi apply`. The choices drive mise (`dot_config/mise/config.toml.tmpl`), the system packages a language needs, and which language servers/debuggers Neovim installs (`dot_config/nvim/lua/jcurrie/machine.lua.tmpl`). Azure CLI pulls in python, and wrangler pulls in node.
 
+### Locked-down network (Zscaler and other TLS-inspecting proxies)
+
+The proxy re-signs HTTPS with its own root CA, so `git clone`, the chezmoi installer, mise and every package manager fail with certificate errors until that CA is trusted. Do this first, before cloning. In WSL it copies the CA from the Windows store, where IT installs it:
+
+```sh
+ps=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+"$ps" -NoProfile -Command 'Get-ChildItem Cert:\LocalMachine\Root, Cert:\CurrentUser\Root | Where-Object { $_.Subject -match "Zscaler" } | ForEach-Object { "-----BEGIN CERTIFICATE-----"; [Convert]::ToBase64String($_.RawData, "InsertLineBreaks"); "-----END CERTIFICATE-----" }' \
+  | tr -d '\r' | sudo tee /usr/local/share/ca-certificates/zscaler.crt >/dev/null
+sudo update-ca-certificates
+curl -sI https://github.com | head -1   # should print HTTP/2 200
+```
+
+(Native Linux: get the CA's `.crt` from IT and copy it there instead.)
+
+Then clone and `chezmoi init` as normal, and answer the "TLS-inspecting proxy root CA" question with `Zscaler` (`scripts/audit.sh` shows the exact issuer name). After that the repo handles it on every apply:
+- `run_before_05-corp-ca` re-exports the CA from Windows (or `~/.config/corp-ca/*.crt` on native Linux) and updates the system store if it changed, e.g. when IT rotates it.
+- `~/.config/zsh/tls.zsh` points tools that ignore the system store at it: node/npm, python/pip/requests, uv, mise, AWS and Azure CLIs, cargo.
+
+Python 3.13+ verifies certificates strictly and rejects some corporate root CAs that don't mark Basic Constraints as critical (a known issue with some Zscaler setups). pip, requests and uv aren't affected; plain `urllib`/`ssl.create_default_context()` code is. If that hits you, it's the CA's problem, so ask IT for a compliant root.
+
+If the network also needs an explicit proxy, put `export HTTPS_PROXY=...` and `NO_PROXY=...` in `~/.zshrc.local`. If GitHub release downloads are blocked outright, mise can fetch from an internal mirror instead via its `url_replacements` setting.
+
+### Already set-up machine
+
+Before the first `chezmoi apply` on a machine that already has its own config, run the read-only audit from your normal shell:
+
+```sh
+~/dotfiles/scripts/audit.sh
+```
+
+It changes nothing and never prints secret values. It shows:
+- lines in your current `.zshrc`/`.zshenv` that the repo's version doesn't have → move them to `~/.zshrc.local`
+- `~/.gitconfig` settings the repo doesn't set (signing key, proxy, URL rewrites) → move them to `~/.gitconfig.local`, which is included last
+- tools installed more than once (apt, nvm, pyenv, …) and the shell lines that load other version managers
+- where your logins live (gh, cloud CLIs, npm/NuGet feeds, ssh). chezmoi never touches these, so they survive.
+- shell history and old Neovim data to carry over
+
+It ends with a step-by-step order for that machine.
+
 ### Windows + WSL
 
 On the Windows side, first:

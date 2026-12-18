@@ -58,3 +58,8 @@
 	helper = 
 	helper = !{{ lookPath "gh" }} auth git-credential
 {{- end }}
+
+# machine-specific, untracked settings (signing key, proxy, url rewrites, work
+# credential helpers). Last, so it overrides anything above. Missing file = ignored.
+[include]
+	path = ~/.gitconfig.local

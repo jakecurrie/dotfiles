@@ -16,6 +16,9 @@
 {{-   $isWSL = promptBoolOnce . "isWSL" "Is this WSL" $detected -}}
 {{- end -}}
 
+{{- /* TLS-inspecting proxy (Zscaler etc.): its root CA gets trusted system-wide */ -}}
+{{- $corpCA := promptStringOnce . "corpCA" "TLS-inspecting proxy root CA to trust (e.g. Zscaler; leave blank if none)" "" -}}
+
 {{- $languages := list -}}
 {{- if hasKey . "languages" -}}
 {{-   $languages = .languages -}}
@@ -54,6 +57,7 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 name = {{ $name | quote }}
 email = {{ $email | quote }}
 isWSL = {{ $isWSL }}
+corpCA = {{ $corpCA | quote }}
 languages = {{ $languages | toJson }}
 cloud = {{ $cloud | toJson }}
 

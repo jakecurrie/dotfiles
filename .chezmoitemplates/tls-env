@@ -1,0 +1,12 @@
+{{- if .corpCA -}}
+{{- $bundle := "/etc/ssl/certs/ca-certificates.crt" -}}
+{{- if eq (.chezmoi.osRelease.id | default "") "fedora" }}{{ $bundle = "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem" }}{{ end }}
+# TLS-inspecting proxy ({{ .corpCA }}): its root CA is in the system bundle (see
+# run_before_05-corp-ca). Point tools that ship their own CA store at that bundle.
+export SSL_CERT_FILE={{ $bundle }}        # openssl/rustls tools: mise, uv, mise's python
+export REQUESTS_CA_BUNDLE={{ $bundle }}   # python requests, azure-cli
+export PIP_CERT={{ $bundle }}
+export NODE_EXTRA_CA_CERTS={{ $bundle }}  # node, npm, wrangler, mason's npm installs
+export AWS_CA_BUNDLE={{ $bundle }}        # aws cli bundles its own python
+export CARGO_HTTP_CAINFO={{ $bundle }}
+{{- end }}

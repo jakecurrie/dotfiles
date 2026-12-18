@@ -1,4 +1,5 @@
 tests/
+scripts/
 nvim-lazy-lock.json
 README.md
 packages/
