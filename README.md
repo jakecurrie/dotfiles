@@ -114,7 +114,7 @@ theme --list
 ```
 
 - Palettes: `.chezmoidata/themes.toml` (16 ANSI colors + semantic colors + nvim colorscheme name)
-- Active theme: `.chezmoidata/theme.toml`
+- Active theme: saved per machine in `~/.config/chezmoi/chezmoi.toml` (not tracked, so switching never touches git); `.chezmoidata/theme.toml` is only the default for a new machine. Same for `font` and `statusbar`.
 - nvim plugin per theme: `dot_config/nvim/lua/jcurrie/plugins/colorscheme.lua`
 - `theme` applies only the files whose templates use the theme (plus the wezterm copy to Windows on WSL)
 
@@ -141,7 +141,7 @@ statusbar pills    # switch directly
 statusbar --list   # classic, pills, powerline, centered, minimal
 ```
 
-Styles live in `.chezmoitemplates/statusbar-*`, the choice in `.chezmoidata/statusbar.toml`. All use the active theme and share the window icons and git branch from `tmux.conf`.
+Styles live in `.chezmoitemplates/statusbar-*`, the choice per machine (default in `.chezmoidata/statusbar.toml`). All use the active theme and share the window icons and git branch from `tmux.conf`.
 
 Segments come from `~/.local/bin/tmux-status`. Each appears only when there's something to show, and the network ones are cached and refreshed in the background so the bar never waits:
 - **git**: branch of the *active pane's* repo, `●` uncommitted changes, `↑`/`↓` ahead/behind
@@ -165,7 +165,7 @@ font --install-all   # download every font (Regular/Bold/Italic/BoldItalic only,
 
 Ghostty only sees fonts that existed when it started (fontconfig loads its list once per process), so after installing new fonts quit and reopen Ghostty once. Otherwise it silently falls back to a default font. `font` warns when this applies. WezTerm (WSL) rescans `font_dirs` on every reload, so it doesn't need this.
 
-14 Nerd Fonts in `.chezmoidata/fonts.toml` (Meslo, JetBrains Mono, Maple, Monaspace with Radon italics, Iosevka, Fira Code, Cascadia, Commit Mono, Geist Mono, Victor Mono, 0xProto, IBM Plex/Blex, Lilex, Zed Mono). Active font and size: `.chezmoidata/font.toml`. Only the chosen font is downloaded (`~/.local/bin/font-install`):
+14 Nerd Fonts in `.chezmoidata/fonts.toml` (Meslo, JetBrains Mono, Maple, Monaspace with Radon italics, Iosevka, Fira Code, Cascadia, Commit Mono, Geist Mono, Victor Mono, 0xProto, IBM Plex/Blex, Lilex, Zed Mono). Active font and size: per machine (defaults in `.chezmoidata/font.toml`). Only the chosen font is downloaded (`~/.local/bin/font-install`):
 - Linux: `~/.local/share/fonts/dotfiles/<font>`
 - WSL: the same path under the Windows home, loaded by WezTerm via `font_dirs`, so no admin install is needed
 

@@ -18,9 +18,8 @@ if ! grep -qx -- "$name" <<<"$themes"; then
   exit 1
 fi
 
-cat >"$src/.chezmoidata/theme.toml" <<EOF
-theme = "$name"
-EOF
+# per-machine (chezmoi config), not the repo
+chezmoi-set theme "$name"
 
 # apply only the files whose templates use the theme, so switching themes never
 # runs package installs or applies unrelated pending edits

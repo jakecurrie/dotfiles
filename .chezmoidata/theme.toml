@@ -1,1 +1,2 @@
+# repo default; `theme` saves your choice per machine in ~/.config/chezmoi/chezmoi.toml
 theme = "kanagawa"

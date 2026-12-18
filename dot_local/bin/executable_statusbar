@@ -58,7 +58,8 @@ if ! grep -qx -- "$name" <<<"$names"; then
   exit 1
 fi
 
-printf 'statusbar = "%s"\n' "$name" >"$src/.chezmoidata/statusbar.toml"
+# per-machine (chezmoi config), not the repo
+chezmoi-set statusbar "$name"
 chezmoi apply ~/.config/tmux/colors.conf
 reload
 echo "statusbar: $current -> $name"

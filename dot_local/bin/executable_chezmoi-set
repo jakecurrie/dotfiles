@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Set a per-machine value in chezmoi's config ([data] in ~/.config/chezmoi/chezmoi.toml),
+# which overrides the repo defaults in .chezmoidata/ and isn't tracked by git.
+# Used by `theme`, `font` and `statusbar`, so switching never changes the repo.
+#   chezmoi-set theme rose-pine        (string)
+#   chezmoi-set font_size 14 --raw     (number/bool, written unquoted)
+set -euo pipefail
+key=${1:?usage: chezmoi-set <key> <value> [--raw]}
+value=${2:?usage: chezmoi-set <key> <value> [--raw]}
+[[ ${3:-} == --raw ]] || value="\"$value\""
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/chezmoi.toml"
+[[ -f $cfg ]] || { echo "chezmoi-set: $cfg not found (run chezmoi init first)" >&2; exit 1; }
+
+tmp=$(mktemp)
+awk -v key="$key" -v line="$key = $value" '
+  /^\[/ { if (in_data && !done) { print line; done = 1 } in_data = ($0 == "[data]") }
+  in_data && $0 ~ "^" key " *=" { if (!done) print line; done = 1; next }
+  { print }
+  END { if (!done) { if (!in_data) print "[data]"; print line } }
+' "$cfg" >"$tmp" && mv "$tmp" "$cfg"

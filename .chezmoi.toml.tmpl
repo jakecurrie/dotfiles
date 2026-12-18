@@ -60,6 +60,15 @@ isWSL = {{ $isWSL }}
 corpCA = {{ $corpCA | quote }}
 languages = {{ $languages | toJson }}
 cloud = {{ $cloud | toJson }}
+# per-machine choices from `theme` / `font` / `statusbar` (repo defaults in .chezmoidata/)
+{{- /* this machine's saved choice, else the repo default (init doesn't load .chezmoidata) */ -}}
+{{- $defTheme := include ".chezmoidata/theme.toml" | fromToml -}}
+{{- $defFont := include ".chezmoidata/font.toml" | fromToml -}}
+{{- $defBar := include ".chezmoidata/statusbar.toml" | fromToml }}
+theme = {{ get . "theme" | default $defTheme.theme | quote }}
+font = {{ get . "font" | default $defFont.font | quote }}
+font_size = {{ get . "font_size" | default $defFont.font_size }}
+statusbar = {{ get . "statusbar" | default $defBar.statusbar | quote }}
 
 [data.tools]
 {{- range $lang, $ts := $tools }}

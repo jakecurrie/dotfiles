@@ -46,7 +46,9 @@ if ! cut -f1 <<<"$fonts" | grep -qx -- "$name"; then
   exit 1
 fi
 
-printf 'font = "%s"\nfont_size = %s\n' "$name" "$size" >"$src/.chezmoidata/font.toml"
+# per-machine (chezmoi config), not the repo
+chezmoi-set font "$name"
+chezmoi-set font_size "$size" --raw
 
 # apply only the files whose templates use the font
 mapfile -t targets < <(
