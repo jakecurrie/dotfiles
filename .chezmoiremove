@@ -1,2 +1,3 @@
 .local/bin/tmux-sessionizer
 .config/git/work.gitconfig
+.config/zsh/fzf-theme.zsh

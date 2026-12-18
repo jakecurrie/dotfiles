@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# stdin -> system clipboard. One path for tmux, nvim-adjacent tools and the shell.
+#   WSL:     win32yank (Windows clipboard, LF -> CRLF). Never WSLg's wl-copy, which is flaky.
+#   Wayland: wl-copy · macOS: pbcopy · X11: xclip
+#   else:    OSC 52 to the terminal (works over ssh; tmux forwards it)
+set -euo pipefail
+wsl=false
+grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null && wsl=true
+
+if command -v win32yank.exe >/dev/null; then
+  exec win32yank.exe -i --crlf
+elif ! $wsl && [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wl-copy >/dev/null; then
+  exec wl-copy
+elif command -v pbcopy >/dev/null; then
+  exec pbcopy
+elif ! $wsl && [[ -n ${DISPLAY:-} ]] && command -v xclip >/dev/null; then
+  exec xclip -selection clipboard
+else
+  data=$(base64 | tr -d '\n')
+  printf '\e]52;c;%s\a' "$data" >/dev/tty
+fi

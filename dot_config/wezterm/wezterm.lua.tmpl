@@ -2,10 +2,18 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
--- on Windows the font isn't installed system-wide; the WSL setup script drops it here
-config.font_dirs = { wezterm.home_dir .. "/.local/share/fonts/MesloLGS-NF" }
-config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font", "MesloLGS NF" })
-config.font_size = 13
+{{- $f := index .fonts .font }}
+-- font from `font` (.chezmoidata/font.toml). On Windows it isn't installed
+-- system-wide: font-install drops it under the Windows home and it loads from here.
+config.font_dirs = { wezterm.home_dir .. "/.local/share/fonts/dotfiles/{{ .font }}" }
+config.font = wezterm.font({{ $f.family | quote }})
+config.font_size = {{ .font_size }}
+{{- if hasKey $f "italic" }}
+config.font_rules = {
+  { italic = true, intensity = "Normal", font = wezterm.font({{ $f.italic | quote }}, { italic = true }) },
+  { italic = true, intensity = "Bold", font = wezterm.font({{ $f.italic | quote }}, { italic = true, weight = "Bold" }) },
+}
+{{- end }}
 config.enable_tab_bar = false
 config.window_decorations = "RESIZE"
 config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
@@ -24,6 +32,9 @@ config.colors = {
 {{- if .isWSL }}
 
 config.default_domain = "WSL:{{ env "WSL_DISTRO_NAME" }}"
+-- pasted Windows text arrives with CRLF; send what a Linux terminal would (CR
+-- for Enter) so shells/heredocs/nvim don't get stray ^M
+config.canonicalize_pasted_newlines = "CarriageReturn"
 {{- end }}
 
 return config

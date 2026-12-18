@@ -246,6 +246,18 @@ tls_env=$(env | cut -d= -f1 | grep -E '^(SSL_CERT_FILE|SSL_CERT_DIR|REQUESTS_CA_
 [[ -n $tls_env ]] && note "CA env vars already set: $tls_env(the repo sets these itself when a proxy CA is configured)"
 [[ -d /usr/local/share/ca-certificates && -n $(ls /usr/local/share/ca-certificates 2>/dev/null) ]] && note "extra CAs already installed: $(ls /usr/local/share/ca-certificates | tr '\n' ' ')"
 
+if [[ $wsl == yes ]]; then
+  command -v win32yank.exe >/dev/null && ok "win32yank.exe: $(command -v win32yank.exe)" \
+    || note "win32yank.exe not installed yet (the repo installs it; it's what clip-copy/nvim use)"
+  for t in wl-copy xclip xsel; do
+    command -v $t >/dev/null && warn "$t is installed: WSLg/X clipboard bridges are flaky; the repo routes nvim/tmux/shell through win32yank instead"
+  done
+  for f in ~/.tmux.conf ~/.config/tmux/tmux.conf; do
+    [[ -f $f && ! -L $f ]] && grep -qE 'clip\.exe|win32yank|xclip|wl-copy|set-clipboard|copy-pipe' "$f" &&
+      note "${f/#$HOME/\~} has clipboard settings: replaced by the repo's (copy-pipe -> clip-copy)"
+  done
+fi
+
 # --- 6 ------------------------------------------------------------------------
 h "6. history and editor data"
 for hf in ~/.zsh_history ~/.histfile; do

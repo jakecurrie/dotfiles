@@ -29,3 +29,9 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 
 vim.opt.updatetime = 250
+
+-- WSL: always use win32yank for "+/"* (WSLg's wl-copy, picked first if
+-- wl-clipboard is installed, is flaky: stale contents, hangs, lost copies)
+if require("jcurrie.machine").wsl then
+  vim.g.clipboard = "win32yank"
+end

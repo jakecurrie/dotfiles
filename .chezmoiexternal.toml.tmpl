@@ -33,3 +33,15 @@ url = "https://github.com/tmux-plugins/tmux-continuum.git"
 refreshPeriod = "168h"
 clone.args = ["--depth", "1"]
 pull.args = ["--ff-only"]
+
+# bat/delta syntax themes for every `theme` that needs one downloaded, so
+# switching themes works offline. bat's cache is rebuilt by 33-bat-cache.
+{{- range $k, $t := .themes }}
+{{- if hasKey $t "bat_url" }}
+
+[".config/bat/themes/{{ $t.bat }}.tmTheme"]
+type = "file"
+url = {{ $t.bat_url | quote }}
+refreshPeriod = "720h"
+{{- end }}
+{{- end }}

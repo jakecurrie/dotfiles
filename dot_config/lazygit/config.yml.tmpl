@@ -1,0 +1,33 @@
+{{- $c := (index .themes .theme).colors -}}
+# colours from the active theme (see `theme`). Inside nvim, snacks.lazygit
+# layers its own theme from the colorscheme on top of this.
+gui:
+  nerdFontsVersion: "3"
+  border: rounded
+  theme:
+    activeBorderColor:
+      - "{{ $c.blue }}"
+      - bold
+    inactiveBorderColor:
+      - "{{ $c.muted }}"
+    searchingActiveBorderColor:
+      - "{{ $c.yellow }}"
+      - bold
+    optionsTextColor:
+      - "{{ $c.blue }}"
+    selectedLineBgColor:
+      - "{{ $c.selection }}"
+    inactiveViewSelectedLineBgColor:
+      - "{{ $c.surface }}"
+    cherryPickedCommitFgColor:
+      - "{{ $c.blue }}"
+    cherryPickedCommitBgColor:
+      - "{{ $c.surface }}"
+    markedBaseCommitFgColor:
+      - "{{ $c.blue }}"
+    markedBaseCommitBgColor:
+      - "{{ $c.yellow }}"
+    unstagedChangesColor:
+      - "{{ $c.red }}"
+    defaultFgColor:
+      - "{{ $c.fg }}"

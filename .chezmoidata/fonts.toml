@@ -1,0 +1,87 @@
+# Nerd Fonts for the `font` switcher. family = the name terminals match on
+# (checked with fc-scan); files = what to keep from the archive; italic = an
+# optional separate family for italics.
+[fonts.meslo]
+desc = "Menlo-derived classic, very readable"
+family = "MesloLGS Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.tar.xz"
+files = ["MesloLGSNerdFont-*"]
+
+[fonts.jetbrains]
+desc = "JetBrains Mono: tall x-height, ligatures, the safe pick"
+family = "JetBrainsMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz"
+files = ["JetBrainsMonoNerdFont-*"]
+
+[fonts.maple]
+desc = "Maple Mono: rounded, soft, cursive italics"
+family = "Maple Mono NF"
+url = "https://github.com/subframe7536/maple-font/releases/latest/download/MapleMono-NF-unhinted.zip"
+files = ["MapleMono-NF-*"]
+
+[fonts.monaspace]
+desc = "Monaspace Neon, with handwritten Radon for italics (comments)"
+family = "MonaspiceNe Nerd Font"
+italic = "MonaspiceRn Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Monaspace.tar.xz"
+files = ["MonaspiceNeNerdFont-*", "MonaspiceRnNerdFont-*"]
+
+[fonts.iosevka]
+desc = "Iosevka Term: narrow, fits more columns"
+family = "IosevkaTerm Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IosevkaTerm.tar.xz"
+files = ["IosevkaTermNerdFont-*"]
+
+[fonts.fira]
+desc = "Fira Code: the original ligature font"
+family = "FiraCode Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz"
+files = ["FiraCodeNerdFont-*"]
+
+[fonts.cascadia]
+desc = "Cascadia Code (Windows Terminal's font), cursive italics"
+family = "CaskaydiaCove Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/CascadiaCode.tar.xz"
+files = ["CaskaydiaCoveNerdFont-*"]
+
+[fonts.commit]
+desc = "Commit Mono: neutral, smart-kerned"
+family = "CommitMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/CommitMono.tar.xz"
+files = ["CommitMonoNerdFont-*"]
+
+[fonts.geist]
+desc = "Geist Mono (Vercel): clean, geometric"
+family = "GeistMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/GeistMono.tar.xz"
+files = ["GeistMonoNerdFont-*"]
+
+[fonts.victor]
+desc = "Victor Mono: thin, with very cursive italics"
+family = "VictorMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/VictorMono.tar.xz"
+files = ["VictorMonoNerdFont-*"]
+
+[fonts.0xproto]
+desc = "0xProto: distinctive, built for legibility"
+family = "0xProto Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/0xProto.tar.xz"
+files = ["0xProtoNerdFont-*"]
+
+[fonts.blex]
+desc = "IBM Plex Mono: corporate-serious, slab-ish"
+family = "BlexMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IBMPlexMono.tar.xz"
+files = ["BlexMonoNerdFont-*"]
+
+[fonts.lilex]
+desc = "Lilex: IBM Plex-based with ligatures"
+family = "Lilex Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Lilex.tar.xz"
+files = ["LilexNerdFont-*"]
+
+[fonts.zed]
+desc = "Zed Mono: Iosevka-based, from the Zed editor"
+family = "ZedMono Nerd Font"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/ZedMono.tar.xz"
+files = ["ZedMonoNerdFont-*"]

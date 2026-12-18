@@ -8,22 +8,9 @@ if ! command -v mise >/dev/null; then
   curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
 fi
 
-{{ if not .isWSL -}}
-# headless boxes without fontconfig don't need a font
-if command -v fc-list >/dev/null && ! fc-list | grep -qi "MesloLGS Nerd Font"; then
-  echo "==> installing MesloLGS Nerd Font"
-  dir="$HOME/.local/share/fonts/MesloLGS-NF"
-  tmp=$(mktemp -d)
-  curl -fsSL -o "$tmp/Meslo.tar.xz" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.tar.xz
-  mkdir -p "$dir"
-  tar -xJf "$tmp/Meslo.tar.xz" -C "$dir" --wildcards 'MesloLGSNerdFont-*'
-  rm -rf "$tmp"
-  fc-cache -f "$dir"
-fi
-{{- else }}
+{{ if .isWSL -}}
 # WSL: nvim's clipboard provider needs win32yank.exe to reach the Windows clipboard
-# (otherwise "+y falls through to tmux buffers). The font is installed on the
-# Windows side by 30-wezterm-windows.
+# (otherwise "+y falls through to tmux buffers).
 if ! command -v win32yank.exe >/dev/null; then
   echo "==> installing win32yank.exe to ~/.local/bin"
   tmp=$(mktemp -d)

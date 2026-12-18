@@ -8,11 +8,12 @@ export VISUAL=nvim
 export PAGER=less
 export LESS="-R --mouse"
 export MANPAGER="nvim +Man!"
-export BAT_THEME=ansi
 # uv: prefer the mise-managed python on PATH (only download one if a project
 # needs a version mise doesn't have). An env var rather than a managed uv.toml,
 # so ~/.config/uv/uv.toml stays free for machine-specific indexes/registries.
 export UV_PYTHON_PREFERENCE=system
+# fzf colours (themed file, read on every fzf start; see ~/.config/fzf/fzfrc)
+export FZF_DEFAULT_OPTS_FILE="$XDG_CONFIG_HOME/fzf/fzfrc"
 
 # corp TLS proxy CA env vars (empty file when there is none)
 [[ -r $XDG_CONFIG_HOME/zsh/tls.zsh ]] && source "$XDG_CONFIG_HOME/zsh/tls.zsh"

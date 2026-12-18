@@ -9,15 +9,4 @@ winhome=$(wslpath "$("$cmd" /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
 cp "$HOME/.config/wezterm/wezterm.lua" "$winhome/.wezterm.lua"
 echo "==> copied wezterm config to $winhome/.wezterm.lua"
 
-# wezterm.lua loads fonts from ~/.local/share/fonts/MesloLGS-NF via font_dirs,
-# so the font doesn't need a system-wide (admin) install on Windows.
-fontdir="$winhome/.local/share/fonts/MesloLGS-NF"
-if ! ls "$fontdir"/MesloLGSNerdFont-*.ttf >/dev/null 2>&1; then
-  echo "==> downloading MesloLGS Nerd Font to $fontdir"
-  tmp=$(mktemp -d)
-  curl -fsSL -o "$tmp/Meslo.tar.xz" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.tar.xz
-  mkdir -p "$fontdir"
-  tar -xJf "$tmp/Meslo.tar.xz" -C "$fontdir" --wildcards 'MesloLGSNerdFont-*'
-  rm -rf "$tmp"
-fi
 {{ end -}}

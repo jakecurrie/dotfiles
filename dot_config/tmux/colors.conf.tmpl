@@ -1,9 +1,10 @@
 {{- $c := (index .themes .theme).colors -}}
 set -g status-style "bg={{ $c.bg }},fg={{ $c.fg }}"
 set -g status-left "#[fg={{ $c.bg }},bold]#{?client_prefix,#[bg={{ $c.yellow }}],#[bg={{ $c.blue }}]} #S #[default] "
-set -g status-right "#[fg={{ $c.muted }}]%H:%M "
-setw -g window-status-format "#[fg={{ $c.muted }}] #I:#W#{?window_zoomed_flag, 󰊓,} "
-setw -g window-status-current-format "#[fg={{ $c.blue }},bold] #I:#W#{?window_zoomed_flag, 󰊓,} "
+set -g status-right "#[fg={{ $c.magenta }}]#{?#{E:@git_branch}, #{E:@git_branch}  ,}#[fg={{ $c.muted }}]%H:%M "
+setw -g window-status-format "#[fg={{ $c.muted }}] #I #{E:@win_label}#{?window_zoomed_flag, 󰊓,} "
+setw -g window-status-current-format "#[fg={{ $c.blue }},bold] #I #{E:@win_label}#{?window_zoomed_flag, 󰊓,} "
+setw -g window-status-separator ""
 set -g window-style "fg={{ $c.muted }},bg={{ $c.dim }}"
 set -g window-active-style "fg={{ $c.fg }},bg={{ $c.bg }}"
 set -g pane-border-style "fg={{ $c.surface }}"

@@ -21,6 +21,10 @@ fi
 
 (( $+commands[bat] )) && alias cat='bat --paging=never --style=plain'
 
+# clipboard (same path as tmux: win32yank on WSL, wl-copy on Wayland, pbcopy on macOS)
+alias pbcopy=clip-copy
+alias pbpaste=clip-paste
+
 # git
 alias g=git
 alias gs='git status -sb'

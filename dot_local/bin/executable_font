@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Switch the terminal font (ghostty, wezterm incl. WSL→Windows), like `theme`.
+#   font                 fzf picker
+#   font maple           switch directly
+#   font --list
+#   font --size 14       change the size, keep the font
+set -euo pipefail
+
+src="$(chezmoi source-path)"
+fonts=$(chezmoi execute-template '{{ range $k, $f := .fonts }}{{ $k }}{{ "\t" }}{{ $f.desc }}{{ "\n" }}{{ end }}')
+current=$(chezmoi execute-template '{{ .font }}')
+size=$(chezmoi execute-template '{{ .font_size }}')
+
+list() {
+  while IFS=$'\t' read -r k d; do
+    [[ $k == "$current" ]] && m="*" || m=" "
+    printf '%s %-10s %s\n' "$m" "$k" "$d"
+  done <<<"$fonts"
+}
+
+name=$current
+case "${1:-}" in
+  --list) list; echo "size: $size"; exit 0 ;;
+  --size)
+    [[ ${2:-} =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "usage: font --size <points>" >&2; exit 1; }
+    size=$2 ;;
+  "")
+    command -v fzf >/dev/null || { list; exit 0; }
+    # lines are "<marker> <name> <desc>" and the marker is a space except on the
+    # current font, so take the name by position, not as the 2nd word
+    name=$(list | fzf --prompt="font ($current) > " --height=~50% --reverse | cut -c3- | awk '{print $1}')
+    [[ -z $name ]] && exit 0 ;;
+  *) name=$1 ;;
+esac
+if ! cut -f1 <<<"$fonts" | grep -qx -- "$name"; then
+  echo "unknown font: $name" >&2
+  list >&2
+  exit 1
+fi
+
+printf 'font = "%s"\nfont_size = %s\n' "$name" "$size" >"$src/.chezmoidata/font.toml"
+
+# apply only the files whose templates use the font
+mapfile -t targets < <(
+  chezmoi managed --include templates --path-style absolute | while read -r t; do
+    grep -qE '\{\{[^}]*\.(fonts?|font_size)\b' "$(chezmoi source-path "$t")" && echo "$t"
+  done
+)
+chezmoi apply "${targets[@]}"
+"$HOME/.local/bin/font-install"
+
+# targeted applies skip scripts, so do 30-wezterm-windows' copy here on WSL
+if [[ "$(chezmoi execute-template '{{ .isWSL }}')" == true ]]; then
+  winhome=$(wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+  cp "$HOME/.config/wezterm/wezterm.lua" "$winhome/.wezterm.lua"
+fi
+pkill -USR2 -x ghostty 2>/dev/null || true # ghostty reloads config; wezterm does it itself
+
+echo "font: $current -> $name (${size}pt)"

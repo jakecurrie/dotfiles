@@ -1,0 +1,18 @@
+{{- $c := (index .themes .theme).colors -}}
+# colours from the active `theme`; everything else is gh-dash's defaults
+theme:
+  colors:
+    text:
+      primary: "{{ $c.fg }}"
+      secondary: "{{ $c.blue }}"
+      inverted: "{{ $c.bg }}"
+      faint: "{{ $c.muted }}"
+      warning: "{{ $c.yellow }}"
+      success: "{{ $c.green }}"
+      error: "{{ $c.red }}"
+    background:
+      selected: "{{ $c.selection }}"
+    border:
+      primary: "{{ $c.blue }}"
+      secondary: "{{ $c.surface }}"
+      faint: "{{ $c.surface }}"

@@ -1,5 +1,7 @@
 [themes.kanagawa]
 nvim = "kanagawa-wave"
+bat = "kanagawa"
+bat_url = "https://raw.githubusercontent.com/rebelot/kanagawa.nvim/master/extras/tmTheme/kanagawa.tmTheme"
 ansi = ["#090618", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
         "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba"]
 [themes.kanagawa.colors]
@@ -23,6 +25,8 @@ orange = "#ffa066"
 
 [themes.tokyonight]
 nvim = "tokyonight-night"
+bat = "tokyonight_night"
+bat_url = "https://raw.githubusercontent.com/folke/tokyonight.nvim/main/extras/sublime/tokyonight_night.tmTheme"
 ansi = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
         "#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"]
 [themes.tokyonight.colors]
@@ -46,6 +50,8 @@ orange = "#ff9e64"
 
 [themes.rose-pine]
 nvim = "rose-pine-main"
+bat = "rose-pine"
+bat_url = "https://raw.githubusercontent.com/rose-pine/tm-theme/main/dist/rose-pine.tmTheme"
 ansi = ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
         "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
 [themes.rose-pine.colors]
@@ -69,6 +75,7 @@ orange = "#ebbcba"
 
 [themes.everforest]
 nvim = "everforest"
+bat = "ansi" # no maintained everforest tmTheme; ansi follows the terminal palette
 ansi = ["#475258", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
         "#859289", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa"]
 [themes.everforest.colors]
@@ -92,6 +99,7 @@ orange = "#e69875"
 
 [themes.catppuccin]
 nvim = "catppuccin-mocha"
+bat = "Catppuccin Mocha" # built into bat
 ansi = ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
         "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
 [themes.catppuccin.colors]

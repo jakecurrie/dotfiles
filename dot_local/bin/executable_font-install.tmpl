@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Install the active `font` ({{ .font }}) where the terminal will find it. Idempotent.
+#   Linux: ~/.local/share/fonts/dotfiles/<font> (+ fontconfig cache)
+#   WSL:   the same path under the Windows home; wezterm.lua loads it via font_dirs
+{{- $f := index .fonts .font }}
+set -euo pipefail
+{{ template "tls-env" . }}
+name={{ .font | quote }}
+url={{ $f.url | quote }}
+globs=({{ range $f.files }}{{ . | quote }} {{ end }})
+{{- if .isWSL }}
+winhome=$(wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+dest="$winhome/.local/share/fonts/dotfiles/$name"
+{{- else }}
+command -v fc-cache >/dev/null || exit 0 # headless: no terminal to use a font
+dest="$HOME/.local/share/fonts/dotfiles/$name"
+{{- end }}
+
+shopt -s nullglob
+installed=("$dest"/*.ttf "$dest"/*.otf)
+((${#installed[@]})) && exit 0
+
+echo "==> installing font: $name ({{ $f.family }})"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/archive" "$url"
+mkdir -p "$tmp/x" "$dest"
+case $url in
+  *.zip) unzip -q "$tmp/archive" -d "$tmp/x" ;;
+  *) tar -xJf "$tmp/archive" -C "$tmp/x" ;;
+esac
+for g in "${globs[@]}"; do
+  find "$tmp/x" -type f -name "$g" \( -name '*.ttf' -o -name '*.otf' \) -exec cp {} "$dest/" \;
+done
+installed=("$dest"/*.ttf "$dest"/*.otf)
+if ((${#installed[@]} == 0)); then
+  echo "font-install: nothing in the archive matched ${globs[*]}" >&2
+  rmdir "$dest"
+  exit 1
+fi
+{{- if not .isWSL }}
+fc-cache -f "$dest" >/dev/null
+{{- end }}

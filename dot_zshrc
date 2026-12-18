@@ -11,7 +11,11 @@ ZPLUGINS="$XDG_DATA_HOME/zsh/plugins"
 autoload -Uz compinit
 compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-(( $+commands[dircolors] )) && eval "$(dircolors -b)"
+# file colours from the active theme (vivid), falling back to the distro defaults
+if (( $+commands[vivid] )) && [[ -r $XDG_CONFIG_HOME/vivid/themes/dotfiles.yml ]]; then
+  export LS_COLORS="$(vivid generate "$XDG_CONFIG_HOME/vivid/themes/dotfiles.yml" 2>/dev/null)"
+fi
+[[ -z $LS_COLORS ]] && (( $+commands[dircolors] )) && eval "$(dircolors -b)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
 zstyle ':completion:*:descriptions' format '[%d]'
@@ -33,7 +37,6 @@ if (( ! $+commands[docker] )) && (( $+commands[podman] )) && [[ -z ${DOCKER_HOST
 fi
 
 export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border'
-[[ -r $XDG_CONFIG_HOME/zsh/fzf-theme.zsh ]] && source "$XDG_CONFIG_HOME/zsh/fzf-theme.zsh"
 if (( $+commands[fd] )); then
   export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
@@ -48,6 +51,30 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=au
 (( $+commands[direnv] ))   && eval "$(direnv hook zsh)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[atuin] ))    && eval "$(atuin init zsh --disable-up-arrow)"
+
+# transient prompt: once a command is entered, collapse its full starship prompt
+# to a bare ❯ (red if the previous command failed), so scrollback stays clean.
+# Must be defined before zsh-syntax-highlighting, which wraps zle widgets.
+if (( $+commands[starship] )); then
+  _transient_line_init() {
+    emulate -L zsh
+    [[ $CONTEXT == start ]] || return 0
+    local -i ret
+    while true; do
+      zle .recursive-edit
+      ret=$?
+      [[ $ret == 0 && $KEYS == $'\4' ]] || break # ctrl-d on an empty line
+      [[ -o ignore_eof ]] || exit 0
+    done
+    local saved_prompt=$PROMPT saved_rprompt=$RPROMPT
+    PROMPT='%(?.%F{green}.%F{red})❯%f ' RPROMPT=''
+    zle .reset-prompt
+    PROMPT=$saved_prompt RPROMPT=$saved_rprompt
+    if (( ret )); then zle .send-break; else zle .accept-line; fi
+    return ret
+  }
+  zle -N zle-line-init _transient_line_init
+fi
 
 [[ -r $ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )) \
   && source "$ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh"

@@ -1,5 +1,11 @@
-font-family = MesloLGS Nerd Font
-font-size = 13
+{{- $f := index .fonts .font -}}
+# font from `font` (.chezmoidata/font.toml)
+font-family = {{ $f.family }}
+{{- if hasKey $f "italic" }}
+font-family-italic = {{ $f.italic }}
+font-family-bold-italic = {{ $f.italic }}
+{{- end }}
+font-size = {{ .font_size }}
 
 window-padding-x = 0
 window-padding-y = 0

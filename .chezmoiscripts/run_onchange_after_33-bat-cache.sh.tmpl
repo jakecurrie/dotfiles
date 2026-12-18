@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# rebuild bat's theme cache when the downloaded themes change (delta reads it too)
+# themes: {{ range $k, $t := .themes }}{{ if hasKey $t "bat_url" }}{{ $t.bat_url }} {{ end }}{{ end }}
+set -euo pipefail
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+command -v bat >/dev/null || exit 0
+bat cache --build >/dev/null

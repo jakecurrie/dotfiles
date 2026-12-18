@@ -1,0 +1,88 @@
+{{- $c := (index .themes .theme).colors -}}
+# LS_COLORS theme generated from the active `theme` ({{ .theme }}); used by
+# `vivid generate dotfiles` in .zshrc (ls, eza, completion menus).
+colors:
+{{- range $k, $v := $c }}
+  {{ $k }}: '{{ trimPrefix "#" $v }}'
+{{- end }}
+
+core:
+  normal_text: {}
+  regular_file: {}
+  reset_to_normal: {}
+  directory:
+    foreground: blue
+  symlink:
+    foreground: cyan
+  multi_hard_link: {}
+  fifo:
+    foreground: bg
+    background: blue
+  socket:
+    foreground: bg
+    background: magenta
+  door:
+    foreground: bg
+    background: magenta
+  block_device:
+    foreground: cyan
+    background: surface
+  character_device:
+    foreground: magenta
+    background: surface
+  broken_symlink:
+    foreground: bg
+    background: red
+  missing_symlink_target:
+    foreground: bg
+    background: red
+  setuid: {}
+  setgid: {}
+  file_with_capability: {}
+  sticky_other_writable: {}
+  other_writable: {}
+  sticky: {}
+  executable_file:
+    foreground: green
+    font-style: bold
+
+text:
+  special:
+    foreground: bg
+    background: yellow
+  todo:
+    font-style: bold
+  licenses:
+    foreground: muted
+  configuration:
+    foreground: yellow
+  other:
+    foreground: yellow
+
+markup:
+  foreground: yellow
+
+programming:
+  source:
+    foreground: green
+  tooling:
+    foreground: cyan
+    continuous-integration:
+      foreground: green
+
+media:
+  foreground: magenta
+
+office:
+  foreground: red
+
+archives:
+  foreground: orange
+  font-style: underline
+
+executable:
+  foreground: green
+  font-style: bold
+
+unimportant:
+  foreground: muted

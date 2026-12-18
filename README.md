@@ -105,7 +105,7 @@ chezmoi **copies** files into `~`, it doesn't symlink. So either:
 
 ## Themes
 
-One theme drives ghostty, wezterm, tmux, starship and nvim. lazydocker, yazi and lazygit use the terminal's ANSI palette, so they follow along.
+One theme drives ghostty, wezterm, tmux, starship, nvim, lazygit, gh-dash, fzf (via `~/.config/fzf/fzfrc`, so tmux popups and fzf-tab follow switches immediately), bat/delta syntax colours (`bat`/`bat_url` per theme) and file colours (vivid → `LS_COLORS`). lazydocker and yazi use the terminal's ANSI palette, so they follow along.
 
 ```sh
 theme              # fzf picker
@@ -119,6 +119,34 @@ theme --list
 - `theme` applies only the files whose templates use the theme (plus the wezterm copy to Windows on WSL)
 
 To add a theme, add a block to `themes.toml` and a plugin entry to `colorscheme.lua`.
+
+## Clipboard
+
+One path everywhere: `clip-copy` / `clip-paste` (aliased `pbcopy` / `pbpaste`) use win32yank on WSL (fixing CRLF both ways), wl-copy on Wayland, pbcopy on macOS, and OSC 52 over ssh.
+
+| where | copy | paste |
+|---|---|---|
+| tmux | `y`/Enter in copy mode, or mouse drag | `prefix P` (system), `prefix ]` (tmux buffer) |
+| nvim | `<leader>y` | `"+p` |
+| shell | `… \| pbcopy` | `pbpaste`, Ctrl+Shift+V |
+| WezTerm itself | Shift+drag (bypasses tmux's mouse) | Ctrl+Shift+V |
+
+On WSL, nvim is pinned to win32yank (never WSLg's wl-copy), tmux pipes copies to the Windows clipboard, and WezTerm converts pasted CRLF.
+
+## Fonts
+
+```sh
+font              # fzf picker
+font maple        # switch directly
+font --list
+font --size 14
+```
+
+14 Nerd Fonts in `.chezmoidata/fonts.toml` (Meslo, JetBrains Mono, Maple, Monaspace with Radon italics, Iosevka, Fira Code, Cascadia, Commit Mono, Geist Mono, Victor Mono, 0xProto, IBM Plex/Blex, Lilex, Zed Mono). Active font and size: `.chezmoidata/font.toml`. Only the chosen font is downloaded (`~/.local/bin/font-install`):
+- Linux: `~/.local/share/fonts/dotfiles/<font>`
+- WSL: the same path under the Windows home, loaded by WezTerm via `font_dirs`, so no admin install is needed
+
+To add one, add a block with its `family` (check with `fc-scan`), download `url` and the `files` to keep.
 
 ## Layout
 

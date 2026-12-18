@@ -1,3 +1,0 @@
-{{- $c := (index .themes .theme).colors -}}
-# fzf colors from the active theme (see `theme`); sourced by .zshrc
-export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=bg:-1,bg+:{{ $c.selection }},fg:{{ $c.fg }},fg+:{{ $c.fg }},hl:{{ $c.blue }},hl+:{{ $c.blue }},info:{{ $c.muted }},prompt:{{ $c.blue }},pointer:{{ $c.magenta }},marker:{{ $c.green }},spinner:{{ $c.cyan }},header:{{ $c.muted }},border:{{ $c.surface }},label:{{ $c.blue }},gutter:-1"

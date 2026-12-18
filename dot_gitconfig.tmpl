@@ -12,7 +12,7 @@
 [delta]
 	navigate = true
 	line-numbers = true
-	syntax-theme = ansi
+	syntax-theme = {{ (index .themes .theme).bat }}
 	plus-style = "syntax {{ (index .themes .theme).colors.diff_add }}"
 	minus-style = "syntax {{ (index .themes .theme).colors.diff_del }}"
 	plus-emph-style = "syntax {{ (index .themes .theme).colors.diff_add_emph }}"
