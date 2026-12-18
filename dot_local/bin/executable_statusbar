@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Switch the tmux status bar style, like `theme`/`font`.
+#   statusbar             fzf picker: each style is applied LIVE to tmux as you move
+#                         the cursor; Enter keeps it, Esc puts your current one back
+#   statusbar pills       switch directly
+#   statusbar --list
+set -euo pipefail
+
+src="$(chezmoi source-path)"
+current=$(chezmoi execute-template '{{ .statusbar }}')
+styles=$'classic\tplain text, session block on the left (the original)
+pills\trounded coloured capsules for session, active window, branch and clock
+powerline\tsolid blocks joined by angled arrows
+centered\tbar on top, windows centered, active one underlined
+minimal\taccent bar on the active window, zoom/sync indicators on the right'
+names=$(cut -f1 <<<"$styles")
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/statusbar"
+
+list() {
+  while IFS=$'\t' read -r k d; do
+    [[ $k == "$current" ]] && m="*" || m=" "
+    printf '%s %-10s %s\n' "$m" "$k" "$d"
+  done <<<"$styles"
+}
+reload() { # full tmux.conf, so continuum's autosave hook comes back too
+  tmux info >/dev/null 2>&1 && tmux source-file ~/.config/tmux/tmux.conf || true
+}
+
+case "${1:-}" in
+  --list) list; exit 0 ;;
+  "")
+    if [[ -z ${TMUX:-} ]] || ! command -v fzf >/dev/null; then
+      list
+      echo "(run inside tmux for a live preview picker)"
+      exit 0
+    fi
+    # render every style with the current theme, for the live preview
+    mkdir -p "$cache"
+    for s in $names; do
+      chezmoi execute-template --override-data "{\"statusbar\":\"$s\"}" \
+        <"$src/dot_config/tmux/colors.conf.tmpl" >"$cache/$s.conf"
+    done
+    name=$(list | fzf --prompt="statusbar ($current) > " --height=~40% --reverse \
+      --header="move to preview live · enter keeps · esc reverts" \
+      --bind "focus:execute-silent(tmux source-file $cache/\$(echo {} | cut -c3- | awk '{print \$1}').conf)" |
+      cut -c3- | awk '{print $1}') || true
+    if [[ -z $name ]]; then
+      reload
+      echo "statusbar: kept $current"
+      exit 0
+    fi
+    ;;
+  *) name=$1 ;;
+esac
+if ! grep -qx -- "$name" <<<"$names"; then
+  echo "unknown style: $name" >&2
+  list >&2
+  exit 1
+fi
+
+printf 'statusbar = "%s"\n' "$name" >"$src/.chezmoidata/statusbar.toml"
+chezmoi apply ~/.config/tmux/colors.conf
+reload
+echo "statusbar: $current -> $name"

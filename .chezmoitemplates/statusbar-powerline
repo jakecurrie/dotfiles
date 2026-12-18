@@ -1,0 +1,9 @@
+{{- $c := (index .themes .theme).colors -}}
+set -g status-position bottom
+set -g status-justify left
+set -g status-style "bg={{ $c.bg }},fg={{ $c.fg }}"
+set -g status-left "#[fg={{ $c.bg }}]#[bold]#{?client_prefix,#[bg={{ $c.yellow }}],#[bg={{ $c.blue }}]} #S #{?client_prefix,#[fg={{ $c.yellow }}],#[fg={{ $c.blue }}]}#[bg={{ $c.bg }}]#[nobold] "
+set -g status-right "#{?#{E:@git_branch},#[fg={{ $c.surface }}]#[bg={{ $c.bg }}]#[fg={{ $c.magenta }}]#[bg={{ $c.surface }}]  #{E:@git_branch} ,#[fg={{ $c.surface }}]#[bg={{ $c.bg }}]#[bg={{ $c.surface }}]}#[fg={{ $c.blue }}]#[bg={{ $c.surface }}]#[fg={{ $c.bg }}]#[bg={{ $c.blue }}]#[bold] 󰥔 %H:%M "
+setw -g window-status-format "#[fg={{ $c.bg }}]#[bg={{ $c.surface }}]#[fg={{ $c.muted }}]#[bg={{ $c.surface }}] #I #{E:@win_label}#{?window_zoomed_flag, 󰊓,} #[fg={{ $c.surface }}]#[bg={{ $c.bg }}]"
+setw -g window-status-current-format "#[fg={{ $c.bg }}]#[bg={{ $c.blue }}]#[fg={{ $c.bg }}]#[bg={{ $c.blue }}]#[bold] #I #{E:@win_label}#{?window_zoomed_flag, 󰊓,} #[fg={{ $c.blue }}]#[bg={{ $c.bg }}]#[nobold]"
+setw -g window-status-separator ""

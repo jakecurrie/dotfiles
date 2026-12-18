@@ -4,6 +4,7 @@
 #   font maple           switch directly
 #   font --list
 #   font --size 14       change the size, keep the font
+#   font --install-all   download every font now (then restart ghostty once)
 set -euo pipefail
 
 src="$(chezmoi source-path)"
@@ -21,6 +22,13 @@ list() {
 name=$current
 case "${1:-}" in
   --list) list; echo "size: $size"; exit 0 ;;
+  --install-all)
+    new=$("$HOME/.local/bin/font-install" --all)
+    if [[ -n $new ]] && pgrep -x ghostty >/dev/null; then
+      echo "installed: $(echo "$new" | awk '{print $2}' | tr '\n' ' ')"
+      echo "ghostty only sees fonts that existed when it started: quit and reopen it once (tmux sessions survive)"
+    fi
+    exit 0 ;;
   --size)
     [[ ${2:-} =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "usage: font --size <points>" >&2; exit 1; }
     size=$2 ;;
@@ -47,7 +55,7 @@ mapfile -t targets < <(
   done
 )
 chezmoi apply "${targets[@]}"
-"$HOME/.local/bin/font-install"
+new=$("$HOME/.local/bin/font-install")
 
 # targeted applies skip scripts, so do 30-wezterm-windows' copy here on WSL
 if [[ "$(chezmoi execute-template '{{ .isWSL }}')" == true ]]; then
@@ -57,3 +65,9 @@ fi
 pkill -USR2 -x ghostty 2>/dev/null || true # ghostty reloads config; wezterm does it itself
 
 echo "font: $current -> $name (${size}pt)"
+# fontconfig's font list is loaded once per process: a running ghostty can't see
+# a font installed after it started and silently falls back to a default
+if [[ -n $new ]] && pgrep -x ghostty >/dev/null; then
+  echo "note: $name was just installed. ghostty only sees fonts that existed when it started,"
+  echo "      so quit and reopen ghostty once (tmux sessions survive). \`font --install-all\` avoids this for future switches."
+fi

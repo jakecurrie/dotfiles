@@ -1,0 +1,9 @@
+{{- $c := (index .themes .theme).colors -}}
+set -g status-position bottom
+set -g status-justify left
+set -g status-style "bg={{ $c.bg }},fg={{ $c.fg }}"
+set -g status-left "#{?client_prefix,#[fg={{ $c.yellow }}],#[fg={{ $c.blue }}]}#[fg={{ $c.bg }}]#[bold]#{?client_prefix,#[bg={{ $c.yellow }}],#[bg={{ $c.blue }}]} #S #[default]#{?client_prefix,#[fg={{ $c.yellow }}],#[fg={{ $c.blue }}]}#[default]  "
+set -g status-right "#{?#{||:#{pane_in_mode},#{pane_synchronized}},#[fg={{ $c.yellow }}]#[fg={{ $c.bg }}]#[bg={{ $c.yellow }}]#[bold]#{?pane_in_mode,COPY,}#{?#{&&:#{pane_in_mode},#{pane_synchronized}}, ,}#{?pane_synchronized,SYNC,}#[nobold]#[fg={{ $c.yellow }}]#[bg={{ $c.bg }}] ,}#{?#{E:@git_branch},#[fg={{ $c.surface }}]#[fg={{ $c.magenta }}]#[bg={{ $c.surface }}] #{E:@git_branch}#[fg={{ $c.surface }}]#[bg={{ $c.bg }}] ,}#{?#{E:@pr},#[fg={{ $c.surface }}]#[fg={{ $c.green }}]#[bg={{ $c.surface }}] #{E:@pr}#[fg={{ $c.surface }}]#[bg={{ $c.bg }}] ,}#{?#{E:@weather},#[fg={{ $c.surface }}]#[fg={{ $c.cyan }}]#[bg={{ $c.surface }}]#{E:@weather}#[fg={{ $c.surface }}]#[bg={{ $c.bg }}] ,}#[fg={{ $c.surface }}]#[fg={{ $c.fg }}]#[bg={{ $c.surface }}]󰥔 %H:%M#[fg={{ $c.surface }}]#[bg={{ $c.bg }}] "
+setw -g window-status-format "#[fg={{ $c.muted }}] #I #{E:@win_label}#{?window_zoomed_flag, 󰊓,} "
+setw -g window-status-current-format "#[fg={{ $c.blue }}]#[bg={{ $c.bg }}]#[fg={{ $c.bg }}]#[bg={{ $c.blue }}]#[bold]#I #{E:@win_label}#{?window_zoomed_flag, 󰊓,}#[fg={{ $c.blue }}]#[bg={{ $c.bg }}]"
+setw -g window-status-separator " "

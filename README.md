@@ -133,6 +133,22 @@ One path everywhere: `clip-copy` / `clip-paste` (aliased `pbcopy` / `pbpaste`) u
 
 On WSL, nvim is pinned to win32yank (never WSLg's wl-copy), tmux pipes copies to the Windows clipboard, and WezTerm converts pasted CRLF.
 
+## tmux status bar
+
+```sh
+statusbar          # picker: each style is applied live to tmux as you move; enter keeps, esc reverts
+statusbar pills    # switch directly
+statusbar --list   # classic, pills, powerline, centered, minimal
+```
+
+Styles live in `.chezmoitemplates/statusbar-*`, the choice in `.chezmoidata/statusbar.toml`. All use the active theme and share the window icons and git branch from `tmux.conf`.
+
+Segments come from `~/.local/bin/tmux-status`. Each appears only when there's something to show, and the network ones are cached and refreshed in the background so the bar never waits:
+- **git**: branch of the *active pane's* repo, `●` uncommitted changes, `↑`/`↓` ahead/behind
+- **pr** (pills): that branch's open PR and CI state, `✓` / `✗` / `●` running (via `gh`, cached 60s)
+- **mode** (pills): `COPY` / `SYNC` while in copy mode or with synchronized panes
+- **weather** (pills): place, conditions, temperature from wttr.in (cached 15m). It's located by IP, which behind a VPN or Zscaler can be another city, so put a city name in `~/.config/weather-location` to pin it.
+
 ## Fonts
 
 ```sh
@@ -140,7 +156,10 @@ font              # fzf picker
 font maple        # switch directly
 font --list
 font --size 14
+font --install-all   # download every font (Regular/Bold/Italic/BoldItalic only, ~200 MB)
 ```
+
+Ghostty only sees fonts that existed when it started (fontconfig loads its list once per process), so after installing new fonts quit and reopen Ghostty once. Otherwise it silently falls back to a default font. `font` warns when this applies. WezTerm (WSL) rescans `font_dirs` on every reload, so it doesn't need this.
 
 14 Nerd Fonts in `.chezmoidata/fonts.toml` (Meslo, JetBrains Mono, Maple, Monaspace with Radon italics, Iosevka, Fira Code, Cascadia, Commit Mono, Geist Mono, Victor Mono, 0xProto, IBM Plex/Blex, Lilex, Zed Mono). Active font and size: `.chezmoidata/font.toml`. Only the chosen font is downloaded (`~/.local/bin/font-install`):
 - Linux: `~/.local/share/fonts/dotfiles/<font>`

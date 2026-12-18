@@ -1,43 +1,76 @@
 #!/usr/bin/env bash
-# Install the active `font` ({{ .font }}) where the terminal will find it. Idempotent.
+# Install fonts from .chezmoidata/fonts.toml where the terminal will find them. Idempotent.
+#   font-install          the active font ({{ .font }})
+#   font-install <name>   a specific font
+#   font-install --all    every font, so `font` switches never need a download
+# Locations:
 #   Linux: ~/.local/share/fonts/dotfiles/<font> (+ fontconfig cache)
 #   WSL:   the same path under the Windows home; wezterm.lua loads it via font_dirs
-{{- $f := index .fonts .font }}
+# Exit status 0; prints "installed <name>" for each font it actually downloaded.
 set -euo pipefail
 {{ template "tls-env" . }}
-name={{ .font | quote }}
-url={{ $f.url | quote }}
-globs=({{ range $f.files }}{{ . | quote }} {{ end }})
+
+spec() { # name -> url and file globs
+  case $1 in
+{{- range $k, $f := .fonts }}
+    {{ $k | quote }}) url={{ $f.url | quote }}; globs=({{ range $f.files }}{{ . | quote }} {{ end }}) ;;
+{{- end }}
+    *) echo "font-install: unknown font '$1'" >&2; return 1 ;;
+  esac
+}
+all=({{ range $k, $_ := .fonts }}{{ $k | quote }} {{ end }})
+
 {{- if .isWSL }}
 winhome=$(wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
-dest="$winhome/.local/share/fonts/dotfiles/$name"
+root="$winhome/.local/share/fonts/dotfiles"
 {{- else }}
 command -v fc-cache >/dev/null || exit 0 # headless: no terminal to use a font
-dest="$HOME/.local/share/fonts/dotfiles/$name"
+root="$HOME/.local/share/fonts/dotfiles"
 {{- end }}
 
-shopt -s nullglob
-installed=("$dest"/*.ttf "$dest"/*.otf)
-((${#installed[@]})) && exit 0
+install_one() {
+  local name=$1 dest="$root/$1" tmp installed g
+  spec "$name"
+  shopt -s nullglob
+  installed=("$dest"/*.ttf "$dest"/*.otf)
+  ((${#installed[@]})) && return 0
 
-echo "==> installing font: $name ({{ $f.family }})"
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-curl -fsSL -o "$tmp/archive" "$url"
-mkdir -p "$tmp/x" "$dest"
-case $url in
-  *.zip) unzip -q "$tmp/archive" -d "$tmp/x" ;;
-  *) tar -xJf "$tmp/archive" -C "$tmp/x" ;;
+  echo "==> installing font: $name" >&2
+  tmp=$(mktemp -d)
+  curl -fsSL -o "$tmp/archive" "$url"
+  mkdir -p "$tmp/x" "$dest"
+  case $url in
+    *.zip) unzip -q "$tmp/archive" -d "$tmp/x" ;;
+    *) tar -xJf "$tmp/archive" -C "$tmp/x" ;;
+  esac
+  # only the four styles a terminal uses; the other weights (Thin..Black) are
+  # most of the archive and pushed the full set of fonts towards 1 GB
+  for g in "${globs[@]}"; do
+    for style in Regular Bold Italic BoldItalic; do # plain -name: works with BSD find (macOS) too
+      find "$tmp/x" -type f -name "$g" \( -name "*-$style.ttf" -o -name "*-$style.otf" \) -exec cp {} "$dest/" \;
+    done
+  done
+  rm -rf "$tmp"
+  installed=("$dest"/*.ttf "$dest"/*.otf)
+  if ((${#installed[@]} == 0)); then
+    echo "font-install: nothing in the archive matched ${globs[*]}" >&2
+    rmdir "$dest"
+    return 1
+  fi
+  echo "installed $name"
+}
+
+case "${1:-}" in
+  --all) targets=("${all[@]}") ;;
+  "") targets=({{ .font | quote }}) ;;
+  *) targets=("$1") ;;
 esac
-for g in "${globs[@]}"; do
-  find "$tmp/x" -type f -name "$g" \( -name '*.ttf' -o -name '*.otf' \) -exec cp {} "$dest/" \;
+new=0
+for t in "${targets[@]}"; do
+  out=$(install_one "$t") || exit 1
+  [[ -n $out ]] && { echo "$out"; new=1; }
 done
-installed=("$dest"/*.ttf "$dest"/*.otf)
-if ((${#installed[@]} == 0)); then
-  echo "font-install: nothing in the archive matched ${globs[*]}" >&2
-  rmdir "$dest"
-  exit 1
-fi
 {{- if not .isWSL }}
-fc-cache -f "$dest" >/dev/null
+((new)) && fc-cache -f "$root" >/dev/null
 {{- end }}
+exit 0

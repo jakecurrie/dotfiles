@@ -85,7 +85,7 @@ _check() { if zsh -i -c "$1" >/dev/null 2>&1; then echo "ok   $2"; else echo "FA
 chosen() { [[ "/$1/" == */"$2"/* ]]; }
 
 for t in zsh tmux nvim git fzf rg fd bat zoxide direnv gh jq mise starship \
-         eza delta lazygit atuin tree-sitter yazi lazydocker sesh sesh-pick gh-dash vivid font font-install clip-copy clip-paste; do
+         eza delta lazygit atuin tree-sitter yazi lazydocker sesh sesh-pick gh-dash vivid font font-install clip-copy clip-paste statusbar tmux-status; do
   check "command -v $t" "$t on PATH"
 done
 

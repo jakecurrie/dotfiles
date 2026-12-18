@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Status line segments for tmux (used from tmux.conf via #(...)). Every call returns
+# immediately: network-backed segments print their cached value and refresh it in
+# the background, so the status bar never waits on the network.
+#
+#   tmux-status git <dir>      branch, ● when dirty, ↑ahead ↓behind     (live)
+#   tmux-status pr <dir>       #<n> and CI state of this branch's PR    (cached 60s, via gh)
+#   tmux-status weather        <place> <icon> <temp>                    (cached 15m, via wttr.in)
+#
+# Weather is located by IP unless ~/.config/weather-location names a place
+# (e.g. "Calgary"); behind a VPN/Zscaler the IP location can be another city.
+set -uo pipefail
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/tmux-status"
+mkdir -p "$cache"
+
+# print the cached value of $1, refreshing it in the background with "$@"[2..]
+# when older than $max_age seconds. One refresh at a time per key (mkdir lock).
+cached() {
+  local key=$1 max_age=$2
+  shift 2
+  local file="$cache/$key" lock="$cache/$key.lock" age=999999
+  [[ -f $file ]] && age=$(($(date +%s) - $(stat -c %Y "$file" 2>/dev/null || stat -f %m "$file")))
+  [[ -f $file ]] && cat "$file"
+  if ((age > max_age)) && mkdir "$lock" 2>/dev/null; then
+    (
+      trap 'rmdir "$lock"' EXIT
+      out=$("$@" 2>/dev/null) && printf '%s' "$out" >"$file.tmp" && mv "$file.tmp" "$file"
+    ) </dev/null >/dev/null 2>&1 &
+    disown
+  fi
+}
+
+seg_git() {
+  local dir=$1 head="" ab="" dirty=""
+  # --untracked-files=no keeps this cheap in big repos (runs every few seconds)
+  while IFS= read -r line; do
+    case $line in
+      "# branch.head "*) head=${line#\# branch.head } ;;
+      "# branch.oid "*) [[ -z $head || $head == "(detached)" ]] && head=${line#\# branch.oid } && head=${head:0:7} ;;
+      "# branch.ab "*) ab=${line#\# branch.ab } ;;
+      "#"*) ;;
+      *) dirty=1 ;;
+    esac
+  done < <(git -C "$dir" status --porcelain=v2 --branch --untracked-files=no 2>/dev/null) || return 0
+  [[ -z $head ]] && return 0
+  local out=$head ahead behind
+  [[ -n $dirty ]] && out+=" ●"
+  if [[ -n $ab ]]; then
+    read -r ahead behind <<<"$ab"
+    ahead=${ahead#+} behind=${behind#-}
+    ((ahead > 0)) && out+=" ↑$ahead"
+    ((behind > 0)) && out+=" ↓$behind"
+  fi
+  printf '%s' "$out"
+}
+
+fetch_pr() { # run in the repo dir: "#42 ✓" for an open PR, nothing otherwise
+  gh pr view --json number,state,statusCheckRollup --jq '
+    select(.state == "OPEN") |
+    [.statusCheckRollup[]? | (.conclusion // .state // "") as $c | (.status // "") as $s |
+      if ($c | test("FAILURE|ERROR|TIMED_OUT|CANCELLED|ACTION_REQUIRED")) then "fail"
+      elif ($s | test("QUEUED|IN_PROGRESS|PENDING|WAITING|REQUESTED")) or $c == "PENDING" or ($c == "" and $s != "COMPLETED") then "pending"
+      else "ok" end] as $checks |
+    "#\(.number)" + (
+      if ($checks | length) == 0 then ""
+      elif ($checks | index("fail")) then " ✗"
+      elif ($checks | index("pending")) then " ●"
+      else " ✓" end)'
+}
+
+seg_pr() {
+  local dir=$1 top branch key
+  command -v gh >/dev/null || return 0
+  top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || return 0
+  branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+  [[ -z $branch ]] && return 0
+  git -C "$top" remote -v 2>/dev/null | grep -q 'github\.com' || return 0
+  key="pr-$(printf '%s@%s' "$top" "$branch" | cksum | cut -d' ' -f1)"
+  cd "$top" && cached "$key" 60 fetch_pr
+}
+
+fetch_weather() {
+  local place="" json
+  [[ -r ~/.config/weather-location ]] && place=$(head -1 ~/.config/weather-location | tr ' ' '+')
+  json=$(curl -fsS --max-time 8 "https://wttr.in/${place}?format=j1") || return 1
+  jq -r '
+    .current_condition[0] as $c | .nearest_area[0] as $a |
+    ($c.weatherCode | tonumber) as $w |
+    (if   $w == 113 then "󰖙"
+     elif $w == 116 then "󰖕"
+     elif ([119,122] | index($w)) then "󰖐"
+     elif ([143,248,260] | index($w)) then "󰖑"
+     elif ([200,386,389] | index($w)) then "󰖓"
+     elif ([227,230,323,326,329,332,335,338,368,371,392,395] | index($w)) then "󰖘"
+     elif ([179,182,185,281,284,311,314,317,350,362,365,374,377] | index($w)) then "󰙿"
+     elif ([299,302,305,308,356,359] | index($w)) then "󰖖"
+     else "󰖗" end) as $icon |
+    (if $a.country[0].value == "United States of America" then "\($c.temp_F)°F" else "\($c.temp_C)°C" end) as $t |
+    "\($a.areaName[0].value) \($icon) \($t)"' <<<"$json"
+}
+
+case "${1:-}" in
+  git) seg_git "${2:-$PWD}" ;;
+  pr) seg_pr "${2:-$PWD}" ;;
+  weather) cached weather 900 fetch_weather ;;
+  *)
+    echo "usage: tmux-status git|pr <dir> | weather" >&2
+    exit 1
+    ;;
+esac
