@@ -149,6 +149,10 @@ Segments come from `~/.local/bin/tmux-status`. Each appears only when there's so
 - **mode** (pills): `COPY` / `SYNC` while in copy mode or with synchronized panes
 - **weather** (pills): place, conditions, temperature from wttr.in (cached 15m). It's located by IP, which behind a VPN or Zscaler can be another city, so put a city name in `~/.config/weather-location` to pin it.
 
+## Updating
+
+`update` upgrades everything this machine installs things with (system packages, flatpak/snap, mise and its tools, rustup, uv/pipx/npm/dotnet/gh extras, firmware check, and this repo + its plugins via `chezmoi update`), skipping what doesn't apply. `update --list`, `update --dry-run`, or `update <step>...`. Neovim plugins are left to `:Lazy`.
+
 ## Fonts
 
 ```sh

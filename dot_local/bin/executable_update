@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Update everything this machine installs things with (Neovim plugins are left to :Lazy).
+#
+#   update              run every step that applies to this machine
+#   update mise system  run only those steps
+#   update --dry-run    show what would run
+#   update --list       list the steps
+#
+# A failing step doesn't stop the others; there's a summary at the end.
+set -uo pipefail
+
+dry=false
+only=()
+for a in "$@"; do
+  case $a in
+    -n | --dry-run) dry=true ;;
+    -l | --list) list=true ;;
+    -h | --help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) only+=("$a") ;;
+  esac
+done
+
+has() { command -v "$1" >/dev/null 2>&1; }
+if [[ -t 1 ]]; then B=$'\e[1m' G=$'\e[32m' Rd=$'\e[31m' D=$'\e[2m' R=$'\e[0m'; else B= G= Rd= D= R=; fi
+
+# step name | description | applies-to-this-machine test
+steps=(
+  "system|OS packages (dnf / apt / brew)|has dnf || has apt-get || has brew"
+  "flatpak|Flatpak apps and runtimes|has flatpak && [[ -n \$(flatpak list --columns=application 2>/dev/null) ]]"
+  "snap|Snap packages|has snap"
+  "firmware|firmware (check only; installing needs a reboot)|has fwupdmgr"
+  "mise|mise itself, then every mise tool and language; prunes old versions|has mise"
+  "rustup|Rust toolchains|has rustup"
+  "uv|uv-installed tools|has uv && [[ -n \$(uv tool list 2>/dev/null | grep -v '^-') ]]"
+  "pipx|pipx apps|has pipx && [[ -n \$(pipx list --short 2>/dev/null) ]]"
+  "npm|global npm packages|has npm && [[ -n \$(npm ls -g --depth=0 --parseable 2>/dev/null | tail -n +2 | grep -vE '/(npm|corepack)$') ]]"
+  "dotnet|.NET global tools|has dotnet && [[ \$(dotnet tool list -g 2>/dev/null | wc -l) -gt 2 ]]"
+  "gh|gh extensions|has gh && [[ -n \$(gh extension list 2>/dev/null) ]]"
+  "dotfiles|this repo: git pull, apply, refresh plugins/themes (chezmoi update)|has chezmoi"
+)
+
+run_step() {
+  case $1 in
+    system)
+      if has dnf; then sudo dnf upgrade --refresh -y
+      elif has apt-get; then sudo apt-get update && sudo apt-get upgrade -y && sudo apt-get autoremove -y
+      elif has brew; then brew update && brew upgrade
+      fi ;;
+    flatpak) flatpak update -y --noninteractive ;;
+    snap) sudo snap refresh ;;
+    firmware) fwupdmgr refresh --force >/dev/null 2>&1; fwupdmgr get-updates || [[ $? -eq 2 ]] ;; # 2 = nothing to do
+    mise)
+      # self-update only works for the installer's copy (~/.local/bin), not a distro package
+      [[ $(command -v mise) == "$HOME/.local/bin/mise" ]] && mise self-update --yes
+      mise upgrade --yes && mise prune --yes ;;
+    rustup) rustup update ;;
+    uv) uv tool upgrade --all ;;
+    pipx) pipx upgrade-all ;;
+    npm) npm update -g ;;
+    dotnet) dotnet tool update -g --all ;;
+    gh) gh extension upgrade --all ;;
+    dotfiles) chezmoi update --refresh-externals ;;
+  esac
+}
+
+if [[ ${list:-} == true ]]; then
+  for s in "${steps[@]}"; do
+    IFS='|' read -r name desc test <<<"$s"
+    eval "$test" && m="${G}✓${R}" || m="${D}-${R}"
+    printf '  %s %-9s %s\n' "$m" "$name" "$desc"
+  done
+  echo "${D}(✓ = applies to this machine)${R}"
+  exit 0
+fi
+
+selected=()
+for s in "${steps[@]}"; do
+  IFS='|' read -r name desc test <<<"$s"
+  if ((${#only[@]})); then
+    [[ " ${only[*]} " == *" $name "* ]] || continue
+  fi
+  eval "$test" && selected+=("$name|$desc")
+done
+((${#selected[@]})) || { echo "nothing to update"; exit 0; }
+
+# ask for sudo once, up front, if any step needs it
+if ! $dry && printf '%s\n' "${selected[@]}" | grep -qE '^(system|snap)\|' && ! has brew; then
+  sudo -v || exit 1
+fi
+
+results=()
+start=$SECONDS
+for s in "${selected[@]}"; do
+  IFS='|' read -r name desc <<<"$s"
+  printf '\n%s==> %s%s %s(%s)%s\n' "$B" "$name" "$R" "$D" "$desc" "$R"
+  if $dry; then
+    declare -f run_step | sed -n "/^ *$name)/,/;;/p" | sed 's/^ */    /'
+    results+=("$name|dry")
+    continue
+  fi
+  t=$SECONDS
+  if run_step "$name"; then results+=("$name|ok|$((SECONDS - t))s"); else results+=("$name|failed|$((SECONDS - t))s"); fi
+done
+
+$dry && exit 0
+printf '\n%ssummary%s (%ss)\n' "$B" "$R" "$((SECONDS - start))"
+failed=0
+for r in "${results[@]}"; do
+  IFS='|' read -r name st took <<<"$r"
+  if [[ $st == ok ]]; then printf '  %s✓%s %-9s %s\n' "$G" "$R" "$name" "$took"
+  else printf '  %s✗%s %-9s %s\n' "$Rd" "$R" "$name" "$took"; failed=1; fi
+done
+exit $failed

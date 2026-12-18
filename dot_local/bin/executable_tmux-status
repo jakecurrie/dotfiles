@@ -22,6 +22,10 @@ cached() {
   local file="$cache/$key" lock="$cache/$key.lock" age=999999
   [[ -f $file ]] && age=$(($(date +%s) - $(stat -c %Y "$file" 2>/dev/null || stat -f %m "$file")))
   [[ -f $file ]] && cat "$file"
+  # a refresh that died (killed, machine slept) leaves its lock behind: expire it
+  if [[ -d $lock ]] && (($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || stat -f %m "$lock") > 120)); then
+    rmdir "$lock" 2>/dev/null
+  fi
   if ((age > max_age)) && mkdir "$lock" 2>/dev/null; then
     (
       trap 'rmdir "$lock"' EXIT

@@ -22,10 +22,10 @@ pkgs+=("${extra[@]}")
 echo "==> dnf install ${pkgs[*]}"
 sudo dnf install -y --skip-unavailable "${pkgs[@]}"
 {{- else -}}
+sudo apt-get update
 mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/ubuntu.txt" | quote }})
 pkgs+=("${extra[@]}")
 echo "==> apt install ${pkgs[*]}"
-sudo apt-get update
 sudo apt-get install -y "${pkgs[@]}"
 {{- end }}
 {{ end -}}
