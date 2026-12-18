@@ -8,6 +8,7 @@ export VISUAL=nvim
 export PAGER=less
 export LESS="-R --mouse"
 export MANPAGER="nvim +Man!"
+export BAT_THEME=ansi
 
 typeset -U path PATH
 path=("$HOME/.local/bin" "$HOME/bin" "$HOME/go/bin" "$HOME/.cargo/bin" $path)

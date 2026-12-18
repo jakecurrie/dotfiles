@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+command -v mise >/dev/null || exit 0
+echo "==> mise install"
+mise install --yes

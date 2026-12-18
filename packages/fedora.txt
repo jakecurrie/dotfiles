@@ -21,6 +21,7 @@ bat
 git-delta
 lazygit
 direnv
+atuin
 
 # desktop
 wl-clipboard

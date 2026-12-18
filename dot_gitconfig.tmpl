@@ -12,6 +12,14 @@
 [delta]
 	navigate = true
 	line-numbers = true
+	syntax-theme = ansi
+	plus-style = "syntax {{ (index .themes .theme).colors.diff_add }}"
+	minus-style = "syntax {{ (index .themes .theme).colors.diff_del }}"
+	plus-emph-style = "syntax {{ (index .themes .theme).colors.diff_add_emph }}"
+	minus-emph-style = "syntax {{ (index .themes .theme).colors.diff_del_emph }}"
+	line-numbers-plus-style = "{{ (index .themes .theme).colors.green }}"
+	line-numbers-minus-style = "{{ (index .themes .theme).colors.red }}"
+	line-numbers-zero-style = "{{ (index .themes .theme).colors.muted }}"
 {{- end }}
 [pull]
 	rebase = true

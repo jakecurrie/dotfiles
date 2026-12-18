@@ -2,6 +2,11 @@
 set -euo pipefail
 mkdir -p "$HOME/.local/bin"
 
+if ! command -v mise >/dev/null; then
+  echo "==> installing mise to ~/.local/bin"
+  curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+fi
+
 if ! command -v starship >/dev/null; then
   echo "==> installing starship to ~/.local/bin"
   curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"

@@ -3,6 +3,10 @@ nvim = "kanagawa-wave"
 ansi = ["#090618", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
         "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba"]
 [themes.kanagawa.colors]
+diff_add = "#2b3328"
+diff_del = "#43242b"
+diff_add_emph = "#495640"
+diff_del_emph = "#643843"
 bg = "#1f1f28"
 dim = "#16161d"
 surface = "#2a2a37"
@@ -22,6 +26,10 @@ nvim = "tokyonight-night"
 ansi = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
         "#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"]
 [themes.tokyonight.colors]
+diff_add = "#20303b"
+diff_del = "#37222c"
+diff_add_emph = "#485a3e"
+diff_del_emph = "#673b4a"
 bg = "#1a1b26"
 dim = "#16161e"
 surface = "#292e42"
@@ -41,6 +49,10 @@ nvim = "rose-pine-main"
 ansi = ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
         "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
 [themes.rose-pine.colors]
+diff_add = "#1f2e3f"
+diff_del = "#4d2d3f"
+diff_add_emph = "#244154"
+diff_del_emph = "#773f55"
 bg = "#191724"
 dim = "#121019"
 surface = "#26233a"
@@ -60,6 +72,10 @@ nvim = "everforest"
 ansi = ["#475258", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
         "#859289", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa"]
 [themes.everforest.colors]
+diff_add = "#425047"
+diff_del = "#514045"
+diff_add_emph = "#586653"
+diff_del_emph = "#6e4f53"
 bg = "#2d353b"
 dim = "#232a2e"
 surface = "#3d484d"
@@ -79,6 +95,10 @@ nvim = "catppuccin-mocha"
 ansi = ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
         "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
 [themes.catppuccin.colors]
+diff_add = "#364143"
+diff_del = "#443244"
+diff_add_emph = "#4e6356"
+diff_del_emph = "#694459"
 bg = "#1e1e2e"
 dim = "#181825"
 surface = "#313244"

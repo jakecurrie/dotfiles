@@ -14,7 +14,7 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
 zstyle ':completion:*:descriptions' format '[%d]'
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1 --color=always $realpath'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=auto $realpath 2>/dev/null || ls -1 --color=always $realpath'
 
 bindkey -e
 autoload -Uz edit-command-line && zle -N edit-command-line
@@ -24,11 +24,21 @@ bindkey '^[[1;5D' backward-word
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 
+export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border'
+if (( $+commands[fd] )); then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+fi
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null || cat {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=auto {} 2>/dev/null || ls {}'"
+
 (( $+commands[fzf] ))      && source <(fzf --zsh)
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
 (( $+commands[direnv] ))   && eval "$(direnv hook zsh)"
 (( $+commands[mise] ))     && eval "$(mise activate zsh)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[atuin] ))    && eval "$(atuin init zsh --disable-up-arrow)"
 
 [[ -r $ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )) \
   && source "$ZPLUGINS/fzf-tab/fzf-tab.plugin.zsh"
