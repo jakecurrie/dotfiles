@@ -1,18 +1,30 @@
 # dotfiles
 
-Managed with [chezmoi](https://chezmoi.io). Works on Fedora and Ubuntu (including WSL).
+Managed with [chezmoi](https://chezmoi.io). Works on Fedora and Ubuntu (including WSL). macOS is planned but not supported yet.
 
 ## New machine
 
 ```sh
 # Fedora: sudo dnf install -y chezmoi git   |   Ubuntu: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin
 git clone https://github.com/jakecurrie/dotfiles ~/dotfiles
-chezmoi init --source ~/dotfiles   # prompts for git name/email and work machine (once)
+chezmoi init --source ~/dotfiles   # asks the setup questions below (once)
 chezmoi diff                       # see what will change
 chezmoi apply -v                   # install packages, tools, configs
 ```
 
-### Work machine (Windows + WSL)
+`chezmoi init` asks, per machine:
+
+| question | options |
+|---|---|
+| git name / email | |
+| Is this WSL (Linux only) | defaults to what it detects |
+| Languages to install | node, python, dotnet, go, rust, lua |
+| Extra tooling, for each chosen language | node: pnpm, bun · python: uv, ruff, pre-commit · dotnet: csharpier · go: golangci-lint · rust: cargo-nextest, cargo-binstall · lua: stylua |
+| Cloud CLIs | aws, azure, cloudflare (wrangler) |
+
+Answers are saved in `~/.config/chezmoi/chezmoi.toml`. Re-answer everything with `chezmoi init --data=false`, then `chezmoi apply`. The choices drive mise (`dot_config/mise/config.toml.tmpl`), the system packages a language needs, and which language servers/debuggers Neovim installs (`dot_config/nvim/lua/jcurrie/machine.lua.tmpl`). Azure CLI pulls in python, and wrangler pulls in node.
+
+### Windows + WSL
 
 On the Windows side, first:
 
@@ -21,7 +33,7 @@ On the Windows side, first:
 - Git for Windows (`winget install Git.Git`), so git in WSL can use its credential manager
 - Caps Lock → Escape: PowerToys Keyboard Manager (can't be set from WSL)
 
-Then inside WSL, clone into the Linux filesystem (`~/dotfiles`, not `/mnt/c`) and follow the steps above. Answer **yes** to "Work machine": that skips go/rust/lua/uv in mise.
+Then inside WSL, clone into the Linux filesystem (`~/dotfiles`, not `/mnt/c`) and follow the steps above.
 
 Run `chezmoi apply` a second time after the first apply. Some configs (e.g. delta in gitconfig) are only enabled once the tool exists, and mise installs those tools after the files are written. Then restart WezTerm.
 
@@ -41,7 +53,7 @@ zsh plugins (autosuggestions, syntax-highlighting, fzf-tab) and tmux plugins (re
 
 ## Testing
 
-`tests/ubuntu.sh` bootstraps the working tree in a fresh `ubuntu:24.04` container (podman, or `CONTAINER=docker`) as a work machine, the way WSL would, and checks every tool ends up on PATH. `WORK=false` tests the personal setup. CI runs both on every push (`.github/workflows/test.yml`).
+`tests/ubuntu.sh` bootstraps the working tree in a fresh `ubuntu:24.04` container (podman, or `CONTAINER=docker`), answers the setup questions from env vars (`LANGS=go/rust CLOUD=aws TOOLS_rust=cargo-nextest`), and checks that exactly the chosen languages/tools end up installed. CI runs two different setups on every push (`.github/workflows/test.yml`).
 
 ## Day to day
 
@@ -83,5 +95,21 @@ To add a theme, add a block to `themes.toml` and a plugin entry to `colorscheme.
 | `dot_config/lazydocker/` | lazydocker (`lzd`); uses named ANSI colors so it follows `theme` |
 
 Machine-local, untracked shell config goes in `~/.zshrc.local`.
+
+## Neovim ↔ terminal
+
+| keys | does |
+|---|---|
+| `<leader>gg` / `<leader>gP` / `<leader>D` | lazygit / gh-dash / lazydocker in a float |
+| `<leader>gd` `<leader>gh` `<leader>gH` `<leader>gq` | diffview: working tree, file history, repo history, close |
+| `<leader>gp` / `<leader>gi` | octo.nvim: PRs / issues (needs `gh auth login`) |
+| `<leader>gw` / `<leader>gW` | git worktrees: switch (`<c-d>` deletes) / create |
+| `<leader>gB` | open file/selection on GitHub |
+| `<leader>sz` | zoxide picker (same history as the shell) |
+| `<leader>qs` / `<leader>qd` | restore session / don't save this one |
+
+- `nvim` with no arguments restores that directory's last session, so tmux-resurrect brings nvim back with its buffers.
+- Running `nvim`, `git commit` etc. from nvim's `:terminal` opens in the outer nvim (flatten.nvim) instead of nesting.
+- fzf (`Ctrl-R`/`Ctrl-T`, `sesh-pick`) uses the active theme's colors.
 
 Neovim plugin versions are pinned in `nvim-lazy-lock.json`. `~/.config/nvim/lazy-lock.json` is a symlink to it, so `:Lazy update` writes straight into the repo: commit the diff, and other machines get the same versions with `:Lazy restore`.

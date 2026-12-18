@@ -1,8 +1,48 @@
+{{- /* languages, per-language tooling and cloud CLIs are chosen per machine at `chezmoi init` */ -}}
+{{- $langs := .languages -}}
+{{- $tools := dig "tools" dict . -}}
+{{- /* azure-cli is a python package and wrangler an npm package */ -}}
+{{- $node := or (has "node" $langs) (has "cloudflare" .cloud) -}}
+{{- $python := or (has "python" $langs) (has "azure" .cloud) -}}
+{{- $misename := dict "csharpier" "dotnet:csharpier" -}}
 [tools]
+{{- if $node }}
 node = "lts"
+{{- end }}
+{{- if $python }}
 python = "3.13"
-# LTS; matches what most work repos target
+{{- end }}
+{{- if has "dotnet" $langs }}
 dotnet = "10"
+{{- end }}
+{{- if has "go" $langs }}
+go = "latest"
+{{- end }}
+{{- if has "rust" $langs }}
+# rust-src is needed for rust-analyzer to resolve std
+rust = { version = "stable", components = "rust-src" }
+{{- end }}
+{{- if has "lua" $langs }}
+# 5.1 matches neovim's LuaJIT API (lazy.nvim rocks, plugin dev)
+lua = "5.1"
+{{- end }}
+{{- range $lang, $ts := $tools }}
+{{- range $t := $ts }}
+{{ get $misename $t | default $t | quote }} = "latest"
+{{- end }}
+{{- end }}
+{{- if and (has "azure" .cloud) (not (has "uv" (dig "tools" "python" list .))) }}
+uv = "latest" # mise installs azure-cli (a pypi package) with uv
+{{- end }}
+{{- if has "aws" .cloud }}
+aws-cli = "latest"
+{{- end }}
+{{- if has "azure" .cloud }}
+azure-cli = "latest"
+{{- end }}
+{{- if has "cloudflare" .cloud }}
+wrangler = "latest"
+{{- end }}
 
 # cli tools: installed here rather than dnf/apt so every distro gets the
 # same (current) versions without sudo. packages/*.txt is system-level only.
@@ -24,13 +64,4 @@ gh = "latest"
 jq = "latest"
 tree-sitter = "latest"
 "aqua:joshmedeski/sesh" = "latest"
-{{- if not .isWork }}
-
-# personal-only languages
-go = "latest"
-uv = "latest"
-# rust-src is needed for rust-analyzer to resolve std
-rust = { version = "stable", components = "rust-src" }
-# 5.1 matches neovim's LuaJIT API (lazy.nvim rocks, plugin dev)
-lua = "5.1"
-{{- end }}
+"aqua:dlvhdr/gh-dash" = "latest"

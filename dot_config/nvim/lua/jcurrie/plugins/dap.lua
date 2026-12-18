@@ -148,13 +148,18 @@ return {
       "neovim/nvim-lspconfig",
     },
     config = function()
-      local adapters = {
-        "codelldb",
-        "coreclr", -- netcoredbg, for C#
+      -- only debuggers for the languages chosen for this machine at `chezmoi init`
+      local languages = require("jcurrie.machine").languages
+      local adapters = {}
+      local by_language = {
+        rust = "codelldb", -- also covers c/c++
+        dotnet = "coreclr", -- netcoredbg, for C#
+        go = "delve",
       }
-      -- delve is built with `go install`; skip it where go isn't installed
-      if vim.fn.executable("go") == 1 then
-        table.insert(adapters, "delve")
+      for lang, adapter in pairs(by_language) do
+        if languages[lang] then
+          table.insert(adapters, adapter)
+        end
       end
       require("mason-nvim-dap").setup({
         ensure_installed = adapters,

@@ -40,22 +40,22 @@ return {
       capabilities = capabilities,
     })
 
-    local servers = {
-      "lua_ls",
-      "vtsls",
-      "basedpyright",
-      "ruff",
-      -- "roslyn" is not listed here; mason-lspconfig has no mapping for packages
-      -- from the Crashdummyy registry, so it is installed via mason-registry
-      -- and configured separately below.
+    -- Only install servers for the languages chosen for this machine at
+    -- `chezmoi init` (jcurrie/machine.lua). lua_ls is always needed for this
+    -- config. "roslyn" (C#) is handled separately below: mason-lspconfig has no
+    -- mapping for packages from the Crashdummyy registry.
+    local languages = require("jcurrie.machine").languages
+    local servers = { "lua_ls" }
+    local by_language = {
+      node = { "vtsls" },
+      python = { "basedpyright", "ruff" },
+      go = { "gopls" },
+      rust = { "rust_analyzer" },
     }
-    -- only request toolchain-specific servers where the toolchain exists
-    -- (work machines have no go/rust; gopls is also built with `go install`).
-    if vim.fn.executable("go") == 1 then
-      table.insert(servers, "gopls")
-    end
-    if vim.fn.executable("cargo") == 1 then
-      table.insert(servers, "rust_analyzer")
+    for lang, names in pairs(by_language) do
+      if languages[lang] then
+        vim.list_extend(servers, names)
+      end
     end
 
     require("mason-lspconfig").setup({
@@ -90,6 +90,9 @@ return {
     -- It provides the `roslyn-language-server` bin that roslyn_ls's cmd falls back to.
     local registry = require("mason-registry")
     registry.refresh(function()
+      if not languages.dotnet then
+        return
+      end
       local ok, pkg = pcall(registry.get_package, "roslyn")
       if ok and not pkg:is_installed() and not pkg:is_installing() then
         vim.notify("[mason] installing roslyn")

@@ -7,12 +7,23 @@ set -euo pipefail
 
 read_list() { grep -vE '^\s*(#|$)' "$1"; }
 
+# system deps for languages chosen at `chezmoi init`: {{ .languages | join " " }}
+extra=()
+{{- if has "lua" .languages }}
+extra+=({{ if eq $id "fedora" }}readline-devel{{ else }}libreadline-dev{{ end }})  # mise builds lua 5.1
+{{- end }}
+{{- if and (has "dotnet" .languages) (ne $id "fedora") }}
+extra+=(libicu-dev)  # dotnet runtime
+{{- end }}
+
 {{ if eq $id "fedora" -}}
 mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/fedora.txt" | quote }})
+pkgs+=("${extra[@]}")
 echo "==> dnf install ${pkgs[*]}"
 sudo dnf install -y --skip-unavailable "${pkgs[@]}"
 {{- else -}}
 mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/ubuntu.txt" | quote }})
+pkgs+=("${extra[@]}")
 echo "==> apt install ${pkgs[*]}"
 sudo apt-get update
 sudo apt-get install -y "${pkgs[@]}"

@@ -8,9 +8,5 @@ curl
 unzip
 xz-utils
 
-# build tools (treesitter parsers, mason, mise lua build)
+# build tools (treesitter parsers, mason)
 build-essential
-libreadline-dev
-
-# dotnet runtime dep
-libicu-dev

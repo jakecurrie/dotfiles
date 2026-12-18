@@ -1,11 +1,63 @@
+{{- /*
+  Per-machine installer questions. Each is asked once; answers are saved in
+  ~/.config/chezmoi/chezmoi.toml. Re-answer them all with
+  `chezmoi init --data=false`.
+
+  The multichoice prompts are "asked once" by hand (hasKey): chezmoi's
+  promptMultichoiceOnce doesn't recognise saved lists and would re-ask.
+*/ -}}
 {{- $name := promptStringOnce . "name" "Git name" -}}
-{{- $email := promptStringOnce . "email" "Git email (work email on a work machine)" -}}
-{{- $isWork := promptBoolOnce . "isWork" "Work machine (skips personal-only languages)" false -}}
-{{- $isWSL := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
+{{- $email := promptStringOnce . "email" "Git email for this machine" -}}
+
+{{- /* WSL is asked rather than assumed; detection only sets the default */ -}}
+{{- $isWSL := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $detected := .chezmoi.kernel.osrelease | lower | contains "microsoft" -}}
+{{-   $isWSL = promptBoolOnce . "isWSL" "Is this WSL" $detected -}}
+{{- end -}}
+
+{{- $languages := list -}}
+{{- if hasKey . "languages" -}}
+{{-   $languages = .languages -}}
+{{- else -}}
+{{-   $languages = promptMultichoice "Languages to install" (list "node" "python" "dotnet" "go" "rust" "lua") (list) -}}
+{{- end -}}
+
+{{- /* extra tooling, only asked for the languages chosen above */ -}}
+{{- $toolChoices := dict
+      "node"   (list "pnpm" "bun")
+      "python" (list "uv" "ruff" "pre-commit")
+      "dotnet" (list "csharpier")
+      "go"     (list "golangci-lint")
+      "rust"   (list "cargo-nextest" "cargo-binstall")
+      "lua"    (list "stylua") -}}
+{{- $savedTools := dig "tools" dict . -}}
+{{- $tools := dict -}}
+{{- range $lang := $languages -}}
+{{-   if hasKey $savedTools $lang -}}
+{{-     $_ := set $tools $lang (get $savedTools $lang) -}}
+{{-   else -}}
+{{-     $_ := set $tools $lang (promptMultichoice (printf "Extra %s tooling" $lang) (get $toolChoices $lang) (list)) -}}
+{{-   end -}}
+{{- end -}}
+
+{{- $cloud := list -}}
+{{- if hasKey . "cloud" -}}
+{{-   $cloud = .cloud -}}
+{{- else -}}
+{{-   $cloud = promptMultichoice "Cloud CLIs to install" (list "aws" "azure" "cloudflare") (list) -}}
+{{- end -}}
+
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
 name = {{ $name | quote }}
 email = {{ $email | quote }}
 isWSL = {{ $isWSL }}
-isWork = {{ $isWork }}
+languages = {{ $languages | toJson }}
+cloud = {{ $cloud | toJson }}
+
+[data.tools]
+{{- range $lang, $ts := $tools }}
+{{ $lang }} = {{ $ts | toJson }}
+{{- end }}

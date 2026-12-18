@@ -7,16 +7,33 @@ on:
 jobs:
   ubuntu:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        work: [true, false]
+        include:
+          - name: python + dotnet, azure
+            langs: python/dotnet
+            cloud: azure
+            tools_python: uv/ruff
+            tools_dotnet: csharpier
+          - name: everything else, aws + cloudflare
+            langs: go/rust/lua
+            cloud: aws/cloudflare
+            tools_go: golangci-lint
+            tools_rust: cargo-nextest
+            tools_lua: stylua
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
-      - name: bootstrap in ubuntu:24.04 (work=${{ matrix.work }})
-        run: tests/ubuntu.sh
+      - run: tests/ubuntu.sh
         env:
           CONTAINER: docker
-          WORK: ${{ matrix.work }}
+          LANGS: ${{ matrix.langs }}
+          CLOUD: ${{ matrix.cloud }}
+          TOOLS_python: ${{ matrix.tools_python }}
+          TOOLS_dotnet: ${{ matrix.tools_dotnet }}
+          TOOLS_go: ${{ matrix.tools_go }}
+          TOOLS_rust: ${{ matrix.tools_rust }}
+          TOOLS_lua: ${{ matrix.tools_lua }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -61,6 +61,35 @@ return {
         desc = "LazyGit",
       },
       {
+        "<leader>gB",
+        function()
+          Snacks.gitbrowse()
+        end,
+        mode = { "n", "x" },
+        desc = "Git: Open in Browser",
+      },
+      {
+        "<leader>gP",
+        function()
+          Snacks.terminal("gh-dash", { win = { width = 0, height = 0 } })
+        end,
+        desc = "GitHub: Dashboard (gh-dash)",
+      },
+      {
+        "<leader>D",
+        function()
+          Snacks.terminal("lazydocker", { win = { width = 0, height = 0 } })
+        end,
+        desc = "LazyDocker",
+      },
+      {
+        "<leader>sz",
+        function()
+          Snacks.picker.zoxide()
+        end,
+        desc = "Zoxide (cd)",
+      },
+      {
         "<leader><space>",
         function()
           Snacks.picker.smart()

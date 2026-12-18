@@ -8,10 +8,9 @@ curl
 unzip
 xz
 
-# build tools (treesitter parsers, mason, mise lua build)
+# build tools (treesitter parsers, mason)
 gcc
 make
-readline-devel
 
 # desktop
 wl-clipboard

@@ -33,6 +33,7 @@ if (( ! $+commands[docker] )) && (( $+commands[podman] )) && [[ -z ${DOCKER_HOST
 fi
 
 export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border'
+[[ -r $XDG_CONFIG_HOME/zsh/fzf-theme.zsh ]] && source "$XDG_CONFIG_HOME/zsh/fzf-theme.zsh"
 if (( $+commands[fd] )); then
   export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
