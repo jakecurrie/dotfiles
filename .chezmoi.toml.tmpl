@@ -1,11 +1,11 @@
 {{- $name := promptStringOnce . "name" "Git name" -}}
-{{- $email := promptStringOnce . "email" "Git email (personal)" -}}
-{{- $workEmail := promptStringOnce . "workEmail" "Work git email for ~/code/work (blank to skip)" "" -}}
+{{- $email := promptStringOnce . "email" "Git email (work email on a work machine)" -}}
+{{- $isWork := promptBoolOnce . "isWork" "Work machine (skips personal-only languages)" false -}}
 {{- $isWSL := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
 name = {{ $name | quote }}
 email = {{ $email | quote }}
-workEmail = {{ $workEmail | quote }}
 isWSL = {{ $isWSL }}
+isWork = {{ $isWork }}

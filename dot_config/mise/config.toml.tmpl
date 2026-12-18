@@ -1,0 +1,36 @@
+[tools]
+node = "lts"
+python = "3.13"
+# LTS; matches what most work repos target
+dotnet = "10"
+
+# cli tools: installed here rather than dnf/apt so every distro gets the
+# same (current) versions without sudo. packages/*.txt is system-level only.
+neovim = "latest"
+starship = "latest"
+fzf = "latest"
+ripgrep = "latest"
+fd = "latest"
+bat = "latest"
+eza = "latest"
+zoxide = "latest"
+direnv = "latest"
+atuin = "latest"
+delta = "latest"
+lazygit = "latest"
+lazydocker = "latest"
+yazi = "latest"
+gh = "latest"
+jq = "latest"
+tree-sitter = "latest"
+"aqua:joshmedeski/sesh" = "latest"
+{{- if not .isWork }}
+
+# personal-only languages
+go = "latest"
+uv = "latest"
+# rust-src is needed for rust-analyzer to resolve std
+rust = { version = "stable", components = "rust-src" }
+# 5.1 matches neovim's LuaJIT API (lazy.nvim rocks, plugin dev)
+lua = "5.1"
+{{- end }}

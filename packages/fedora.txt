@@ -1,28 +1,17 @@
+# system-level only; cli tools come from mise (dot_config/mise/config.toml.tmpl)
+
 # core
 zsh
-neovim
 tmux
 git
 curl
 unzip
+xz
 
 # build tools (treesitter parsers, mason, mise lua build)
 gcc
 make
-tree-sitter-cli
 readline-devel
-
-# cli
-ripgrep
-fd-find
-fzf
-zoxide
-eza
-bat
-git-delta
-lazygit
-direnv
-atuin
 
 # desktop
 wl-clipboard

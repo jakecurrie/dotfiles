@@ -1,3 +1,5 @@
+tests/
+nvim-lazy-lock.json
 README.md
 packages/
 {{- if .isWSL }}

@@ -1,9 +1,0 @@
-[tools]
-node = "lts"
-go = "latest"
-python = "latest"
-uv = "latest"
-# rust-src is needed for rust-analyzer to resolve std
-rust = { version = "stable", components = "rust-src" }
-# 5.1 matches neovim's LuaJIT API (lazy.nvim rocks, plugin dev)
-lua = "5.1"

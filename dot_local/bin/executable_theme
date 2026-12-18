@@ -22,7 +22,20 @@ cat >"$src/.chezmoidata/theme.toml" <<EOF
 theme = "$name"
 EOF
 
-chezmoi apply
+# apply only the files whose templates use the theme, so switching themes never
+# runs package installs or applies unrelated pending edits
+mapfile -t targets < <(
+  chezmoi managed --include templates --path-style absolute | while read -r t; do
+    grep -qE '\.themes?\b' "$(chezmoi source-path "$t")" && echo "$t"
+  done
+)
+chezmoi apply "${targets[@]}"
+
+# targeted applies skip scripts, so do 30-wezterm-windows' copy here on WSL
+if [[ "$(chezmoi execute-template '{{ .isWSL }}')" == true ]]; then
+  winhome=$(wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")
+  cp "$HOME/.config/wezterm/wezterm.lua" "$winhome/.wezterm.lua"
+fi
 
 if tmux info >/dev/null 2>&1; then
   tmux source-file ~/.config/tmux/tmux.conf

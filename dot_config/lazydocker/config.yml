@@ -1,0 +1,16 @@
+# lazydocker only accepts named terminal colors (no hex), and those come from
+# the terminal's 16-color palette, which the theme switcher sets for
+# wezterm/ghostty. So this follows `theme` without needing to be a template.
+gui:
+  border: rounded
+  theme:
+    activeBorderColor:
+      - blue
+      - bold
+    inactiveBorderColor:
+      - default
+    selectedLineBgColor:
+      - reverse
+    optionsTextColor:
+      - blue
+  containerStatusHealthStyle: icon

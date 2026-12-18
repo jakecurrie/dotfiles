@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        work: [true, false]
+    steps:
+      - uses: actions/checkout@v4
+      - name: bootstrap in ubuntu:24.04 (work=${{ matrix.work }})
+        run: tests/ubuntu.sh
+        env:
+          CONTAINER: docker
+          WORK: ${{ matrix.work }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

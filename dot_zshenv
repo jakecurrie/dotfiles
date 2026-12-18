@@ -11,5 +11,7 @@ export MANPAGER="nvim +Man!"
 export BAT_THEME=ansi
 
 typeset -U path PATH
-path=("$HOME/.local/bin" "$HOME/bin" "$HOME/go/bin" "$HOME/.cargo/bin" $path)
+# mise shims: tools work in non-interactive contexts too (tmux run-shell,
+# git editor, scripts). `mise activate` in .zshrc takes over in shells.
+path=("$HOME/.local/bin" "$XDG_DATA_HOME/mise/shims" "$HOME/bin" "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.dotnet/tools" $path)
 export PATH

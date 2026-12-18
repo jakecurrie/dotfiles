@@ -1,0 +1,12 @@
+{{- if lookPath "podman" -}}
+#!/usr/bin/env bash
+# lazydocker needs a docker-compatible socket; with rootless podman that's the
+# user podman.socket. Skipped where systemd --user isn't available (older WSL).
+set -euo pipefail
+command -v docker >/dev/null && exit 0
+systemctl --user show-environment >/dev/null 2>&1 || exit 0
+if ! systemctl --user is-enabled podman.socket >/dev/null 2>&1; then
+  echo "==> enabling podman.socket (for lazydocker)"
+  systemctl --user enable --now podman.socket
+fi
+{{ end -}}

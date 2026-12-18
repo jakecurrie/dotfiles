@@ -1,12 +1,12 @@
 return {
-  'stevearc/oil.nvim',
+  "stevearc/oil.nvim",
   ---@module 'oil'
   ---@type oil.SetupOpts
   opts = {
     view_options = {
       show_hidden = true,
       is_hidden_file = function(name, bufnr)
-        return vim.startswith(name, '.')
+        return vim.startswith(name, ".")
       end,
       is_always_hidden = function(name, bufnr)
         return false

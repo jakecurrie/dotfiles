@@ -7,13 +7,9 @@ if ! command -v mise >/dev/null; then
   curl -fsSL https://mise.run | MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
 fi
 
-if ! command -v starship >/dev/null; then
-  echo "==> installing starship to ~/.local/bin"
-  curl -fsSL https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
-fi
-
 {{ if not .isWSL -}}
-if ! fc-list | grep -qi "MesloLGS Nerd Font"; then
+# headless boxes without fontconfig don't need a font
+if command -v fc-list >/dev/null && ! fc-list | grep -qi "MesloLGS Nerd Font"; then
   echo "==> installing MesloLGS Nerd Font"
   dir="$HOME/.local/share/fonts/MesloLGS-NF"
   tmp=$(mktemp -d)
@@ -23,9 +19,21 @@ if ! fc-list | grep -qi "MesloLGS Nerd Font"; then
   rm -rf "$tmp"
   fc-cache -f "$dir"
 fi
+{{- else }}
+# WSL: nvim's clipboard provider needs win32yank.exe to reach the Windows clipboard
+# (otherwise "+y falls through to tmux buffers). The font is installed on the
+# Windows side by 30-wezterm-windows.
+if ! command -v win32yank.exe >/dev/null; then
+  echo "==> installing win32yank.exe to ~/.local/bin"
+  tmp=$(mktemp -d)
+  curl -fsSL -o "$tmp/win32yank.zip" https://github.com/equalsraf/win32yank/releases/latest/download/win32yank-x64.zip
+  unzip -o -q "$tmp/win32yank.zip" win32yank.exe -d "$HOME/.local/bin"
+  chmod +x "$HOME/.local/bin/win32yank.exe"
+  rm -rf "$tmp"
+fi
 {{- end }}
 
 if [[ "$(basename "${SHELL:-}")" != "zsh" ]] && command -v zsh >/dev/null; then
   echo "==> setting zsh as login shell (takes effect next login)"
-  chsh -s "$(command -v zsh)"
+  sudo chsh -s "$(command -v zsh)" "$USER"
 fi

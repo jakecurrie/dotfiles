@@ -11,6 +11,7 @@ ZPLUGINS="$XDG_DATA_HOME/zsh/plugins"
 autoload -Uz compinit
 compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+(( $+commands[dircolors] )) && eval "$(dircolors -b)"
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
 zstyle ':completion:*:descriptions' format '[%d]'
@@ -24,6 +25,13 @@ bindkey '^[[1;5D' backward-word
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 
+# lazydocker (and other docker clients) talk to rootless podman via its socket
+# when there's no real docker; on work WSL a docker CLI/Desktop wins.
+if (( ! $+commands[docker] )) && (( $+commands[podman] )) && [[ -z ${DOCKER_HOST:-} ]] \
+  && [[ -S ${XDG_RUNTIME_DIR:-/run/user/$UID}/podman/podman.sock ]]; then
+  export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:-/run/user/$UID}/podman/podman.sock"
+fi
+
 export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border'
 if (( $+commands[fd] )); then
   export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
@@ -33,10 +41,10 @@ fi
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {} 2>/dev/null || cat {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=auto {} 2>/dev/null || ls {}'"
 
+(( $+commands[mise] ))     && eval "$(mise activate zsh)"
 (( $+commands[fzf] ))      && source <(fzf --zsh)
 (( $+commands[zoxide] ))   && eval "$(zoxide init zsh)"
 (( $+commands[direnv] ))   && eval "$(direnv hook zsh)"
-(( $+commands[mise] ))     && eval "$(mise activate zsh)"
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[atuin] ))    && eval "$(atuin init zsh --disable-up-arrow)"
 

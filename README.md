@@ -7,20 +7,41 @@ Managed with [chezmoi](https://chezmoi.io). Works on Fedora and Ubuntu (includin
 ```sh
 # Fedora: sudo dnf install -y chezmoi git   |   Ubuntu: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin
 git clone https://github.com/jakecurrie/dotfiles ~/dotfiles
-chezmoi init --source ~/dotfiles   # prompts for git name/email (once)
+chezmoi init --source ~/dotfiles   # prompts for git name/email and work machine (once)
 chezmoi diff                       # see what will change
 chezmoi apply -v                   # install packages, tools, configs
 ```
+
+### Work machine (Windows + WSL)
+
+On the Windows side, first:
+
+- `wsl --install -d Ubuntu`
+- `winget install wez.wezterm` (config and font are installed by `chezmoi apply`)
+- Git for Windows (`winget install Git.Git`), so git in WSL can use its credential manager
+- Caps Lock → Escape: PowerToys Keyboard Manager (can't be set from WSL)
+
+Then inside WSL, clone into the Linux filesystem (`~/dotfiles`, not `/mnt/c`) and follow the steps above. Answer **yes** to "Work machine": that skips go/rust/lua/uv in mise.
+
+Run `chezmoi apply` a second time after the first apply. Some configs (e.g. delta in gitconfig) are only enabled once the tool exists, and mise installs those tools after the files are written. Then restart WezTerm.
 
 `apply` runs these scripts (in `.chezmoiscripts/`):
 
 | script | when | does |
 |---|---|---|
-| `10-packages` | package list changes | `dnf`/`apt` install from `packages/*.txt` (+ nvim tarball on Ubuntu) |
-| `20-tools` | once | starship, MesloLGS Nerd Font, `chsh` to zsh |
-| `30-wezterm-windows` | WSL, when wezterm config/theme changes | copies wezterm config to `%USERPROFILE%\.wezterm.lua` |
+| `10-packages` | package list changes | `dnf`/`apt` install of system-level packages from `packages/*.txt` |
+| `20-tools` | once | mise, MesloLGS Nerd Font (WSL: win32yank for clipboard), `chsh` to zsh |
+| `25-mise` | mise config changes | `mise install`: languages and all cli tools (nvim, fzf, rg, lazygit, …) |
+| `30-wezterm-windows` | WSL, when wezterm config/theme changes | copies wezterm config to `%USERPROFILE%\.wezterm.lua`, downloads the font next to it |
+| `35-podman` | podman installed, no docker | enables rootless `podman.socket` so lazydocker works |
 
-zsh plugins (autosuggestions, syntax-highlighting, fzf-tab) are cloned by chezmoi via `.chezmoiexternal.toml`.
+Packages are split by layer: `packages/*.txt` holds only system-level things (zsh, tmux, git, compilers, headers); every cli tool and language comes from mise (`dot_config/mise/config.toml.tmpl`) so Fedora and Ubuntu/WSL get identical versions without sudo. Update tools with `mise upgrade`. mise's shims are on `PATH` in `.zshenv`, so tools also work outside interactive shells.
+
+zsh plugins (autosuggestions, syntax-highlighting, fzf-tab) and tmux plugins (resurrect, continuum) are cloned by chezmoi via `.chezmoiexternal.toml`.
+
+## Testing
+
+`tests/ubuntu.sh` bootstraps the working tree in a fresh `ubuntu:24.04` container (podman, or `CONTAINER=docker`) as a work machine, the way WSL would, and checks every tool ends up on PATH. `WORK=false` tests the personal setup. CI runs both on every push (`.github/workflows/test.yml`).
 
 ## Day to day
 
@@ -33,7 +54,7 @@ chezmoi **copies** files into `~`, it doesn't symlink. So either:
 
 ## Themes
 
-One theme drives ghostty, wezterm, tmux, starship and nvim.
+One theme drives ghostty, wezterm, tmux, starship and nvim. lazydocker, yazi and lazygit use the terminal's ANSI palette, so they follow along.
 
 ```sh
 theme              # fzf picker
@@ -44,6 +65,7 @@ theme --list
 - Palettes: `.chezmoidata/themes.toml` (16 ANSI colors + semantic colors + nvim colorscheme name)
 - Active theme: `.chezmoidata/theme.toml`
 - nvim plugin per theme: `dot_config/nvim/lua/jcurrie/plugins/colorscheme.lua`
+- `theme` applies only the files whose templates use the theme (plus the wezterm copy to Windows on WSL)
 
 To add a theme, add a block to `themes.toml` and a plugin entry to `colorscheme.lua`.
 
@@ -53,10 +75,13 @@ To add a theme, add a block to `themes.toml` and a plugin entry to `colorscheme.
 |---|---|
 | `dot_zshrc`, `dot_zshenv`, `dot_config/zsh/` | zsh |
 | `dot_config/nvim/` | neovim |
-| `dot_config/tmux/` | tmux (prefix `C-space`; `prefix f` = project picker) |
+| `dot_config/tmux/` | tmux (prefix `` ` ``; `prefix f` = sesh picker; sessions auto-saved every 15 min and restored on start) |
 | `dot_config/ghostty/`, `dot_config/wezterm/` | terminals |
 | `dot_config/starship.toml.tmpl` | prompt |
-| `dot_gitconfig.tmpl`, `dot_config/git/` | git (work email under `~/code/work/`) |
-| `dot_local/bin/` | `theme`, `tmux-sessionizer` |
+| `dot_gitconfig.tmpl`, `dot_config/git/` | git |
+| `dot_local/bin/` | `theme`, `sesh-pick` (`t`: tmux sessions + zoxide + `~/code` projects) |
+| `dot_config/lazydocker/` | lazydocker (`lzd`); uses named ANSI colors so it follows `theme` |
 
 Machine-local, untracked shell config goes in `~/.zshrc.local`.
+
+Neovim plugin versions are pinned in `nvim-lazy-lock.json`. `~/.config/nvim/lazy-lock.json` is a symlink to it, so `:Lazy update` writes straight into the repo: commit the diff, and other machines get the same versions with `:Lazy restore`.

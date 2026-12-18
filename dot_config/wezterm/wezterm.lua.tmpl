@@ -2,6 +2,8 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
+-- on Windows the font isn't installed system-wide; the WSL setup script drops it here
+config.font_dirs = { wezterm.home_dir .. "/.local/share/fonts/MesloLGS-NF" }
 config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font", "MesloLGS NF" })
 config.font_size = 13
 config.enable_tab_bar = false

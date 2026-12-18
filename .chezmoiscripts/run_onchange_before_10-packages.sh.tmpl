@@ -16,21 +16,5 @@ mapfile -t pkgs < <(read_list {{ joinPath .chezmoi.sourceDir "packages/ubuntu.tx
 echo "==> apt install ${pkgs[*]}"
 sudo apt-get update
 sudo apt-get install -y "${pkgs[@]}"
-
-mkdir -p "$HOME/.local/bin"
-command -v fdfind >/dev/null && ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
-command -v batcat >/dev/null && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
-
-if ! nvim --version 2>/dev/null | head -1 | grep -qE 'v0\.(1[1-9]|[2-9][0-9])'; then
-  echo "==> installing neovim release tarball"
-  tmp=$(mktemp -d)
-  curl -fsSL -o "$tmp/nvim.tar.gz" https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
-  rm -rf "$HOME/.local/opt/nvim"
-  mkdir -p "$HOME/.local/opt"
-  tar -xzf "$tmp/nvim.tar.gz" -C "$HOME/.local/opt"
-  mv "$HOME/.local/opt/nvim-linux-x86_64" "$HOME/.local/opt/nvim"
-  ln -sf "$HOME/.local/opt/nvim/bin/nvim" "$HOME/.local/bin/nvim"
-  rm -rf "$tmp"
-fi
 {{- end }}
 {{ end -}}

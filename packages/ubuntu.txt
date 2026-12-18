@@ -1,12 +1,16 @@
+# system-level only; cli tools come from mise (dot_config/mise/config.toml.tmpl)
+
+# core
 zsh
 tmux
 git
 curl
 unzip
+xz-utils
+
+# build tools (treesitter parsers, mason, mise lua build)
 build-essential
-ripgrep
-fd-find
-fzf
-zoxide
-bat
-direnv
+libreadline-dev
+
+# dotnet runtime dep
+libicu-dev

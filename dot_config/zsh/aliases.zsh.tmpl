@@ -27,9 +27,20 @@ alias gs='git status -sb'
 alias gd='git diff'
 alias gl='git lg'
 alias lg=lazygit
+alias lzd=lazydocker
+
+# yazi: `y` opens the file manager and cds into the directory you quit in
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
+  yazi "$@" --cwd-file="$tmp"
+  cwd="$(<"$tmp")"
+  [[ -n $cwd && $cwd != "$PWD" ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
 
 # tmux
-alias t=tmux-sessionizer
+alias t=sesh-pick
 alias ta='tmux attach || tmux new -s main'
 
 # chezmoi

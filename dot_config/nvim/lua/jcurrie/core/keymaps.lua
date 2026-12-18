@@ -18,16 +18,24 @@ vim.keymap.set("n", "<leader>Y", [["+Y]], { desc = "Yank Line to System Clipboar
 vim.keymap.set("x", "<leader>p", [["_dP]], { desc = "Paste Without Yanking" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
-	group = vim.api.nvim_create_augroup("jcurrie_lsp_keymaps", { clear = true }),
-	callback = function(args)
-		local map = function(lhs, rhs, desc)
-			vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
-		end
-		map("gd", function() Snacks.picker.lsp_definitions() end, "Goto Definition")
-		map("gD", vim.lsp.buf.declaration, "Goto Declaration")
-		map("gy", function() Snacks.picker.lsp_type_definitions() end, "Goto Type Definition")
-		map("<leader>ss", function() Snacks.picker.lsp_symbols() end, "Document Symbols")
-		map("<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end, "Workspace Symbols")
-		map("<leader>cd", vim.diagnostic.open_float, "Line Diagnostics")
-	end,
+  group = vim.api.nvim_create_augroup("jcurrie_lsp_keymaps", { clear = true }),
+  callback = function(args)
+    local map = function(lhs, rhs, desc)
+      vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
+    end
+    map("gd", function()
+      Snacks.picker.lsp_definitions()
+    end, "Goto Definition")
+    map("gD", vim.lsp.buf.declaration, "Goto Declaration")
+    map("gy", function()
+      Snacks.picker.lsp_type_definitions()
+    end, "Goto Type Definition")
+    map("<leader>ss", function()
+      Snacks.picker.lsp_symbols()
+    end, "Document Symbols")
+    map("<leader>sS", function()
+      Snacks.picker.lsp_workspace_symbols()
+    end, "Workspace Symbols")
+    map("<leader>cd", vim.diagnostic.open_float, "Line Diagnostics")
+  end,
 })

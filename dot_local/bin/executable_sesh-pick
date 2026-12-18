@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# fzf session picker on top of sesh. Lists tmux sessions, sesh configs and
+# zoxide dirs, plus repos under ~/code/<project>/<repo> so a fresh machine isn't empty.
+#   ^a all  ^t tmux sessions  ^x zoxide  ^f projects  ^d kill session
+set -euo pipefail
+
+projects() {
+  # repos live at ~/code/<project>/<repo>
+  {
+    [[ -d $HOME/dotfiles ]] && echo "$HOME/dotfiles"
+    [[ -d $HOME/code ]] && find "$HOME/code" -mindepth 2 -maxdepth 2 -type d -not -name '.*' 2>/dev/null
+  } | sed "s|^$HOME|~|"
+}
+export -f projects
+
+if [[ $# -eq 1 ]]; then
+  exec sesh connect "$(realpath "$1")"
+fi
+
+selected=$(
+  { sesh list --icons; projects; } | awk '!seen[$0]++' | fzf \
+    --no-sort --ansi --reverse --border --border-label ' sesh ' --prompt '  ' \
+    --header '^a all  ^t tmux  ^x zoxide  ^f projects  ^d kill' \
+    --bind 'tab:down,btab:up' \
+    --bind 'ctrl-a:change-prompt(  )+reload({ sesh list --icons; projects; } | awk "!seen[\$0]++")' \
+    --bind 'ctrl-t:change-prompt(  )+reload(sesh list -t --icons)' \
+    --bind 'ctrl-x:change-prompt(  )+reload(sesh list -z --icons)' \
+    --bind 'ctrl-f:change-prompt(  )+reload(projects)' \
+    --bind 'ctrl-d:execute-silent(tmux kill-session -t {2..})+change-prompt(  )+reload(sesh list --icons)' \
+    --preview-window 'right:55%' \
+    --preview 'sesh preview {}'
+) || exit 0
+[[ -z $selected ]] && exit 0
+
+# sesh connect understands icon-prefixed entries from `sesh list --icons`;
+# expand ~ for the plain project paths.
+exec sesh connect "${selected/#\~/$HOME}"
