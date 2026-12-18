@@ -1,0 +1,2 @@
+# prefer the mise-managed python on PATH; only download one if a project needs a version mise doesn't have
+python-preference = "system"
